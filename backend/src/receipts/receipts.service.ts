@@ -5,9 +5,14 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { parseDayBounds } from '../common/parse-date.util';
 import { CreateReceiptDto } from './dto/create-receipt.dto';
 import { UpdateReceiptStatusDto } from './dto/update-receipt-status.dto';
 import { DeleteReceiptDto } from './dto/delete-receipt.dto';
+
+// Upper bound for list-style queries — protects the function from
+// unbounded payloads without changing normal POS usage (50–100 rows).
+const MAX_LIST_LIMIT = 200;
 
 @Injectable()
 export class ReceiptsService {
@@ -29,6 +34,16 @@ export class ReceiptsService {
       resolvedClientName = client.name;
     }
 
+    // Batch-resolve all referenced services in ONE query
+    const serviceIds = [...new Set(dto.items.map((i) => i.serviceId).filter(Boolean))] as string[];
+    const services = serviceIds.length
+      ? await this.prisma.service.findMany({
+          where: { id: { in: serviceIds }, isActive: true },
+          select: { id: true, name: true, basePriceCents: true },
+        })
+      : [];
+    const serviceById = new Map(services.map((s) => [s.id, s]));
+
     // Server-side total recomputation — IGNORE any client-supplied totals
     let subtotalCents = 0;
     const resolvedItems: Array<{
@@ -45,11 +60,8 @@ export class ReceiptsService {
       let serviceName = item.serviceName;
 
       if (item.serviceId) {
-        const service = await this.prisma.service.findUnique({
-          where: { id: item.serviceId },
-          select: { id: true, name: true, basePriceCents: true, isActive: true },
-        });
-        if (!service || !service.isActive) {
+        const service = serviceById.get(item.serviceId);
+        if (!service) {
           throw new UnprocessableEntityException(`Service ${item.serviceId} not found or inactive`);
         }
         pricePerItem = service.basePriceCents;
@@ -97,7 +109,12 @@ export class ReceiptsService {
   }
 
   async findAll(options: { limit?: number; employeeId?: string; includeDeleted?: boolean } = {}) {
-    const { limit = 100, employeeId, includeDeleted = false } = options;
+    const requested = options.limit ?? 100;
+    // Guard against NaN / 0 / absurd values
+    const limit = Number.isFinite(requested)
+      ? Math.min(Math.max(Math.trunc(requested), 1), MAX_LIST_LIMIT)
+      : 100;
+    const { employeeId, includeDeleted = false } = options;
     return this.prisma.receipt.findMany({
       where: {
         ...(employeeId ? { employeeId } : {}),
@@ -177,27 +194,29 @@ export class ReceiptsService {
   // ── Audit endpoints ────────────────────────────────────────────────────────
 
   async getReceiptsByEmployee() {
-    const employees = await this.prisma.employee.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true },
-    });
-
-    const results = await Promise.all(
-      employees.map(async (emp) => {
-        const receipts = await this.prisma.receipt.findMany({
-          where: { employeeId: emp.id, isDeleted: false },
-          select: { totalAmountCents: true, createdAt: true },
-        });
-        return {
-          employeeId: emp.id,
-          employeeName: emp.name,
-          receiptCount: receipts.length,
-          totalRevenueCents: receipts.reduce((s, r) => s + r.totalAmountCents, 0),
-        };
+    // Two grouped queries instead of one full scan per employee
+    const [grouped, employees] = await Promise.all([
+      this.prisma.receipt.groupBy({
+        by: ['employeeId'],
+        where: { isDeleted: false },
+        _count: { _all: true },
+        _sum: { totalAmountCents: true },
       }),
-    );
+      this.prisma.employee.findMany({
+        where: { isActive: true },
+        select: { id: true, name: true },
+      }),
+    ]);
 
-    return results.sort((a, b) => b.totalRevenueCents - a.totalRevenueCents);
+    const nameById = new Map(employees.map((e) => [e.id, e.name]));
+    return grouped
+      .map((g) => ({
+        employeeId: g.employeeId,
+        employeeName: nameById.get(g.employeeId) ?? '—',
+        receiptCount: g._count._all,
+        totalRevenueCents: g._sum.totalAmountCents ?? 0,
+      }))
+      .sort((a, b) => b.totalRevenueCents - a.totalRevenueCents);
   }
 
   async getDeletedReceipts() {
@@ -205,6 +224,7 @@ export class ReceiptsService {
       where: { isDeleted: true },
       include: { items: true },
       orderBy: { deletedAt: 'desc' },
+      take: MAX_LIST_LIMIT,
     });
   }
 
@@ -219,16 +239,14 @@ export class ReceiptsService {
       where: { employeeId, isDeleted: false },
       include: { items: true },
       orderBy: { createdAt: 'desc' },
+      take: MAX_LIST_LIMIT,
     });
 
     return { employee, receipts };
   }
 
   async getDailySummary(dateStr?: string) {
-    const date = dateStr ? new Date(dateStr) : new Date();
-    // UTC bounds for the day
-    const start = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 0, 0, 0));
-    const end = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 23, 59, 59, 999));
+    const { start, end } = parseDayBounds(dateStr, 'date', 'today');
 
     const receipts = await this.prisma.receipt.findMany({
       where: {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/cn';
 
-type CardTone = 'default' | 'hero' | 'inverse';
+type CardTone = 'default';
 
 interface CardProps {
   children: React.ReactNode;
@@ -10,20 +10,13 @@ interface CardProps {
   noPadding?: boolean;
   /** Clickable card state */
   interactive?: boolean;
-  /**
-   * Visual tone:
-   *  - default: light working surface
-   *  - hero: gradient-lit dark panel (headline emphasis)
-   *  - inverse: solid dark chrome panel
-   */
+  /** Visual tone — light working surface */
   tone?: CardTone;
   as?: React.ElementType;
 }
 
 const TONES: Record<CardTone, string> = {
   default: 'bg-surface shadow-sm border border-border text-ink',
-  hero:    'gradient-hero shadow-glow text-on-dark border-0 overflow-hidden',
-  inverse: 'bg-surface-inverse shadow-lg text-on-dark border border-surface-inverse-overlay',
 };
 
 export function Card({
@@ -43,8 +36,7 @@ export function Card({
         interactive && [
           'cursor-pointer',
           'transition-[box-shadow,border-color,transform] duration-[150ms] ease-out',
-          tone === 'default' && 'hover:shadow-md hover:border-border-strong',
-          tone !== 'default' && 'hover:brightness-110',
+          'hover:shadow-md hover:border-border-strong',
           'active:scale-[0.99] motion-reduce:active:scale-100',
         ],
         className,

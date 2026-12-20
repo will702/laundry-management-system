@@ -58,6 +58,11 @@ export class EmployeesService {
     return employee;
   }
 
+  async hasAnyActive(): Promise<boolean> {
+    const count = await this.prisma.employee.count({ where: { isActive: true } });
+    return count > 0;
+  }
+
   async findAll() {
     return this.prisma.employee.findMany({
       where: { isActive: true },

@@ -2,12 +2,22 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { CreateUnitDto } from './dto/create-unit.dto';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { CreatePackageDto } from './dto/create-package.dto';
+
+/** Map Prisma unique-constraint violations to a friendly 409 */
+function mapUniqueViolation(err: unknown, label: string): never {
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    throw new ConflictException(`${label} dengan nama tersebut sudah ada`);
+  }
+  throw err;
+}
 
 @Injectable()
 export class CatalogService {
@@ -16,7 +26,11 @@ export class CatalogService {
   // ─── Categories ───────────────────────────────────────────────────────────
 
   async createCategory(dto: CreateCategoryDto) {
-    return this.prisma.category.create({ data: dto });
+    try {
+      return await this.prisma.category.create({ data: dto });
+    } catch (err) {
+      return mapUniqueViolation(err, 'Kategori');
+    }
   }
 
   async getCategories() {
@@ -48,7 +62,11 @@ export class CatalogService {
   // ─── Units ────────────────────────────────────────────────────────────────
 
   async createUnit(dto: CreateUnitDto) {
-    return this.prisma.unit.create({ data: dto });
+    try {
+      return await this.prisma.unit.create({ data: dto });
+    } catch (err) {
+      return mapUniqueViolation(err, 'Satuan');
+    }
   }
 
   async getUnits() {

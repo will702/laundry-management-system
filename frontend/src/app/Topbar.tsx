@@ -1,6 +1,6 @@
 /**
  * Topbar — mobile-only (hidden on md+).
- * Shows brand mark + page title + user badge.
+ * Shows brand mark + page title + user badge on the frosted material.
  */
 import React from 'react';
 import { useLocation } from 'react-router-dom';
@@ -28,7 +28,7 @@ export function Topbar({ employee }: TopbarProps) {
     <header
       className={cn(
         'md:hidden sticky top-0 z-sticky',
-        'gradient-chrome border-b border-surface-inverse-overlay',
+        'chrome-material border-b border-border',
         'px-4 h-14 flex items-center justify-between gap-3',
         // Capacitor safe-area
         'safe-top',
@@ -37,15 +37,15 @@ export function Topbar({ employee }: TopbarProps) {
     >
       {/* Brand */}
       <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md gradient-brand text-white shadow-glow-sm">
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-brand-600 text-white shadow-xs">
           <LogoIcon size={14} />
         </div>
-        <span className="font-bold text-on-dark text-sm tracking-tight">Mass Laundry</span>
+        <span className="font-bold text-ink text-sm tracking-tight">Mass Laundry</span>
       </div>
 
       {/* Current page label */}
       {currentItem && (
-        <span className="text-xs font-semibold text-on-dark-muted tracking-wide">
+        <span className="text-xs font-semibold text-ink-muted tracking-wide">
           {currentItem.label}
         </span>
       )}
@@ -59,7 +59,7 @@ export function Topbar({ employee }: TopbarProps) {
         )}
         <div className={cn(
           'flex h-7 w-7 items-center justify-center rounded-full',
-          'bg-white/10 text-on-dark text-xs font-bold',
+          'bg-surface-overlay text-ink text-xs font-bold',
         )}>
           {employee.name.charAt(0).toUpperCase()}
         </div>

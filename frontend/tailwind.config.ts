@@ -3,12 +3,11 @@ import type { Config } from 'tailwindcss';
 /**
  * Mass Laundry Design Token System
  *
- * Aesthetic: "Precision Linen" — crisp, fast-read, confident POS.
- * Physical scene: Indonesian counter staff, bright fluorescent overhead,
- * tablet in hand, serving customers quickly. Light theme, high contrast.
+ * Aesthetic: "Quiet Counter" — Apple-style deference for a POS used at a
+ * bright counter: light materials, one navy accent, hairline structure,
+ * generous whitespace, calm critically-damped motion.
  *
- * Colors use CSS custom properties so they're themeable.
- * See src/index.css for the @layer base definitions.
+ * See src/index.css for the @layer base custom properties.
  */
 const config: Config = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -16,7 +15,7 @@ const config: Config = {
     extend: {
       // ─── Colour Tokens ────────────────────────────────────────────────────
       colors: {
-        // Brand — deep navy-blue (more confident than plain Tailwind blue-600)
+        // Brand — deep navy-blue (primary actions, the single accent family)
         brand: {
           50:  'oklch(0.97 0.02 258)',
           100: 'oklch(0.93 0.05 260)',
@@ -29,37 +28,36 @@ const config: Config = {
           800: 'oklch(0.30 0.14 264)',
           900: 'oklch(0.22 0.10 265)',
         },
-        // Accent — electric indigo. Used for the navy→indigo signature gradient
-        // on primary CTAs, active states, and dark chrome highlights. Never on money.
+        // Accent — indigo family for secondary highlights. Never on money.
         accent: {
           50:  'oklch(0.96 0.03 277)',
           100: 'oklch(0.92 0.06 277)',
           200: 'oklch(0.85 0.10 277)',
           300: 'oklch(0.76 0.14 277)',
-          400: 'oklch(0.70 0.17 277)',
-          500: 'oklch(0.62 0.20 277)',  // accent base
-          600: 'oklch(0.55 0.21 278)',  // accent hover
-          700: 'oklch(0.47 0.20 279)',
+          400: 'oklch(0.70 0.15 264)',
+          500: 'oklch(0.62 0.17 264)',
+          600: 'oklch(0.53 0.18 264)',
+          700: 'oklch(0.45 0.18 264)',
           800: 'oklch(0.38 0.16 279)',
           900: 'oklch(0.28 0.11 280)',
         },
-        // Semantic surface system (mapped from CSS vars in index.css)
+        // Semantic surface system
         surface: {
           DEFAULT: 'oklch(1.00 0 0)',      // card / modal backgrounds
-          raised: 'oklch(0.99 0.003 255)', // slightly elevated (sidebar)
-          sunken: 'oklch(0.96 0.006 255)', // page background
+          raised: 'oklch(0.99 0.003 255)', // slightly elevated
+          sunken: 'oklch(0.965 0.007 255)', // page background
           overlay: 'oklch(0.93 0.008 255)', // subtle section dividers
-          // Dark chrome — dramatic navy shell for sidebar / topbar / hero headers
+          // Dark inverse — scrims and the login hero only (chrome is light now)
           inverse:          'oklch(0.21 0.040 265)',
           'inverse-raised': 'oklch(0.26 0.050 265)',
           'inverse-overlay':'oklch(0.32 0.055 266)',
         },
-        // Ink / text
+        // Ink / text — faint kept ≥4.5:1 on white for AA small-text contrast
         ink: {
           DEFAULT: 'oklch(0.16 0.018 258)', // near-black with blue undertone
           muted:   'oklch(0.45 0.022 257)', // secondary text
-          faint:   'oklch(0.65 0.014 256)', // placeholder / disabled
-          // On dark chrome
+          faint:   'oklch(0.55 0.016 256)', // placeholder / metadata
+          // On dark surfaces (scrims, login hero)
           'on-dark':       'oklch(0.97 0.010 260)',
           'on-dark-muted': 'oklch(0.74 0.022 262)',
           'on-dark-faint': 'oklch(0.58 0.025 264)',
@@ -87,26 +85,28 @@ const config: Config = {
         },
         // Accent — warm amber for Rupiah amounts (makes prices pop)
         amount: {
-          DEFAULT: 'oklch(0.60 0.15 52)',
+          DEFAULT: 'oklch(0.58 0.14 52)',
           light:   'oklch(0.95 0.06 75)',
         },
       },
 
       // ─── Typography ───────────────────────────────────────────────────────
+      // System stack: SF Pro on Apple devices (optical sizing, tuned tracking
+      // tables) at zero network cost; Segoe/Roboto elsewhere.
       fontFamily: {
-        sans:    ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono:    ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans:    ['-apple-system', 'BlinkMacSystemFont', 'system-ui', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        display: ['-apple-system', 'BlinkMacSystemFont', 'system-ui', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        mono:    ['ui-monospace', 'SFMono-Regular', '"SF Mono"', 'Menlo', 'Consolas', '"Liberation Mono"', 'monospace'],
       },
       fontSize: {
-        // caption
+        // caption — slight positive tracking for legibility
         xs:   ['0.75rem',   { lineHeight: '1rem',    letterSpacing: '0.01em'  }],
         sm:   ['0.8125rem', { lineHeight: '1.25rem', letterSpacing: '0.005em' }],
-        // body
-        base: ['0.9375rem', { lineHeight: '1.5rem',  letterSpacing: '0'       }],
+        // body — 16px, comfortable leading
+        base: ['1rem',      { lineHeight: '1.55rem', letterSpacing: '0'       }],
         // ui labels
         lg:   ['1.0625rem', { lineHeight: '1.625rem', letterSpacing: '-0.01em' }],
-        // section headings
+        // section headings — tracking tightens as size grows
         xl:   ['1.25rem',   { lineHeight: '1.75rem', letterSpacing: '-0.015em' }],
         '2xl': ['1.5rem',   { lineHeight: '2rem',    letterSpacing: '-0.02em'  }],
         '3xl': ['1.875rem', { lineHeight: '2.25rem', letterSpacing: '-0.025em' }],
@@ -140,31 +140,30 @@ const config: Config = {
         'touch-lg': '3.5rem', // 56px comfortable tap target
       },
 
-      // ─── Shadows (elevation scale) ────────────────────────────────────────
+      // ─── Shadows (ambient elevation — no glows) ───────────────────────────
       boxShadow: {
         none: 'none',
-        // Flat tint (no box-shadow + border combo — see impeccable absolute bans)
         xs:   '0 1px 2px oklch(0.16 0.018 258 / 0.06)',
         sm:   '0 1px 3px oklch(0.16 0.018 258 / 0.08), 0 1px 2px oklch(0.16 0.018 258 / 0.05)',
         DEFAULT: '0 2px 6px oklch(0.16 0.018 258 / 0.09), 0 1px 3px oklch(0.16 0.018 258 / 0.06)',
         md:   '0 4px 12px oklch(0.16 0.018 258 / 0.10), 0 2px 4px oklch(0.16 0.018 258 / 0.06)',
         lg:   '0 8px 24px oklch(0.16 0.018 258 / 0.12), 0 4px 8px oklch(0.16 0.018 258 / 0.07)',
         xl:   '0 16px 40px oklch(0.16 0.018 258 / 0.14), 0 8px 16px oklch(0.16 0.018 258 / 0.08)',
-        // Focus ring (not box-shadow+border)
+        // Focus rings
         focus:  '0 0 0 3px oklch(0.63 0.16 263 / 0.35)',
         'focus-danger': '0 0 0 3px oklch(0.54 0.22 27 / 0.30)',
         inner: 'inset 0 1px 3px oklch(0.16 0.018 258 / 0.08)',
-        // Signature accent glow — for primary CTAs and hero tiles on the bold shell
-        glow:    '0 10px 30px -6px oklch(0.55 0.21 278 / 0.45)',
-        'glow-sm': '0 6px 18px -6px oklch(0.55 0.21 278 / 0.40)',
-        'glow-amount': '0 8px 24px -6px oklch(0.60 0.15 52 / 0.40)',
+        // Retained names, defused to quiet ambient shadows (legacy call sites)
+        glow:    '0 6px 16px -8px oklch(0.16 0.018 258 / 0.18)',
+        'glow-sm': '0 2px 8px -4px oklch(0.16 0.018 258 / 0.14)',
+        'glow-amount': '0 4px 12px -6px oklch(0.60 0.15 52 / 0.22)',
       },
-      // ─── Background gradients (signature "Midnight Counter" treatments) ───────
+      // ─── Background fills (flat — the gradient era is over except the hero) ──
       backgroundImage: {
-        'gradient-brand':       'linear-gradient(135deg, oklch(0.45 0.18 264) 0%, oklch(0.55 0.21 278) 100%)',
-        'gradient-brand-hover': 'linear-gradient(135deg, oklch(0.40 0.18 264) 0%, oklch(0.49 0.21 278) 100%)',
-        'gradient-chrome':      'linear-gradient(180deg, oklch(0.25 0.050 265) 0%, oklch(0.19 0.038 266) 100%)',
-        'gradient-hero':        'linear-gradient(135deg, oklch(0.24 0.055 266) 0%, oklch(0.30 0.10 274) 55%, oklch(0.40 0.16 278) 100%)',
+        'gradient-brand':       'oklch(0.45 0.18 264)',
+        'gradient-brand-hover': 'oklch(0.37 0.17 264)',
+        'gradient-chrome':      'oklch(1 0 0 / 0.78)',
+        'gradient-hero':        'linear-gradient(135deg, oklch(0.30 0.07 264) 0%, oklch(0.40 0.13 268) 60%, oklch(0.50 0.17 270) 100%)',
       },
 
       // ─── Z-Index Scale ────────────────────────────────────────────────────

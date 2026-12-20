@@ -78,7 +78,7 @@ export const ExcelReportExport: React.FC = () => {
   return (
     <Card>
       <div className="flex items-center gap-3 mb-5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl gradient-brand text-white shadow-glow-sm">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-xs">
           <FileSpreadsheet size={20} />
         </span>
         <div>

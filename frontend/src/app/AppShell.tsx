@@ -7,7 +7,7 @@
  *
  * Route transitions: Framer Motion AnimatePresence keyed on location.pathname.
  */
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import {
   Routes,
   Route,
@@ -21,21 +21,34 @@ import { Topbar } from './Topbar';
 import { BottomNav } from './BottomNav';
 import { RequireRole } from './RequireRole';
 import { pageVariants } from '@/lib/motion';
+import { SkeletonCard } from '@/components/ui';
 
 // ── Feature pages ──────────────────────────────────────────────────────────
+// The POS hot paths stay eager; heavier admin pages load on demand so
+// recharts / catalog / settings code never blocks first paint at the counter.
 import { CreateReceiptPage } from '@/pages/CreateReceiptPage';
 import { ReceiptsPage }      from '@/pages/ReceiptsPage';
-import { AuditPage }         from '@/pages/AuditPage';
-import { ClientsPage }       from '@/pages/ClientsPage';
-import { SettingsPage }      from '@/pages/SettingsPage';
-import { CustomizationPage } from '@/pages/CustomizationPage';
-import { ReportsPage }       from '@/pages/ReportsPage';
+
+const AuditPage         = lazy(() => import('@/pages/AuditPage').then((m) => ({ default: m.AuditPage })));
+const ClientsPage       = lazy(() => import('@/pages/ClientsPage').then((m) => ({ default: m.ClientsPage })));
+const SettingsPage      = lazy(() => import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const CustomizationPage = lazy(() => import('@/pages/CustomizationPage').then((m) => ({ default: m.CustomizationPage })));
+const ReportsPage       = lazy(() => import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 
 import type { Employee } from '@mass-laundry/shared-types';
 
 interface AppShellProps {
   employee: Employee;
   onLogout: () => void;
+}
+
+function RouteFallback() {
+  return (
+    <div className="page-container space-y-4">
+      <SkeletonCard lines={2} />
+      <SkeletonCard lines={4} />
+    </div>
+  );
 }
 
 export function AppShell({ employee, onLogout }: AppShellProps) {
@@ -72,37 +85,39 @@ export function AppShell({ employee, onLogout }: AppShellProps) {
                 exit="exit"
                 className="min-h-full"
               >
-                <Routes location={location}>
-                  <Route index element={<Navigate to="/create" replace />} />
-                  <Route path="/create"   element={<CreateReceiptPage employee={employee} />} />
-                  <Route path="/receipts" element={<ReceiptsPage employee={employee} />} />
-                  <Route path="/reports"  element={<ReportsPage />} />
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes location={location}>
+                    <Route index element={<Navigate to="/create" replace />} />
+                    <Route path="/create"   element={<CreateReceiptPage employee={employee} />} />
+                    <Route path="/receipts" element={<ReceiptsPage employee={employee} />} />
+                    <Route path="/reports"  element={<ReportsPage />} />
 
-                  {/* Admin-only routes */}
-                  <Route path="/audit" element={
-                    <RequireRole employee={employee} role="admin">
-                      <AuditPage />
-                    </RequireRole>
-                  } />
-                  <Route path="/clients" element={
-                    <RequireRole employee={employee} role="admin">
-                      <ClientsPage employee={employee} />
-                    </RequireRole>
-                  } />
-                  <Route path="/settings" element={
-                    <RequireRole employee={employee} role="admin">
-                      <SettingsPage />
-                    </RequireRole>
-                  } />
-                  <Route path="/customization" element={
-                    <RequireRole employee={employee} role="admin">
-                      <CustomizationPage employee={employee} />
-                    </RequireRole>
-                  } />
+                    {/* Admin-only routes */}
+                    <Route path="/audit" element={
+                      <RequireRole employee={employee} role="admin">
+                        <AuditPage />
+                      </RequireRole>
+                    } />
+                    <Route path="/clients" element={
+                      <RequireRole employee={employee} role="admin">
+                        <ClientsPage employee={employee} />
+                      </RequireRole>
+                    } />
+                    <Route path="/settings" element={
+                      <RequireRole employee={employee} role="admin">
+                        <SettingsPage />
+                      </RequireRole>
+                    } />
+                    <Route path="/customization" element={
+                      <RequireRole employee={employee} role="admin">
+                        <CustomizationPage employee={employee} />
+                      </RequireRole>
+                    } />
 
-                  {/* Catch-all */}
-                  <Route path="*" element={<Navigate to="/create" replace />} />
-                </Routes>
+                    {/* Catch-all */}
+                    <Route path="*" element={<Navigate to="/create" replace />} />
+                  </Routes>
+                </Suspense>
               </motion.div>
             </AnimatePresence>
           </main>

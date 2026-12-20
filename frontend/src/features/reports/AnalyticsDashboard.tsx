@@ -51,6 +51,9 @@ function IDRTooltip({ active, payload, label }: {
   );
 }
 
+const STATUS_LABEL: Record<string, string> = {
+  pending: 'Menunggu', ready: 'Siap', completed: 'Selesai', deleted: 'Dihapus',
+};
 const statusVariant = (status: string) =>
   status === 'completed' ? 'success' : status === 'ready' ? 'info' : 'warning';
 
@@ -89,17 +92,18 @@ export function AnalyticsDashboard() {
   const loadWeek = useCallback(async () => {
     setWeekLoading(true);
     try {
-      const results = await Promise.all(
-        Array.from({ length: 7 }, (_, i) => {
-          const d = new Date();
-          d.setDate(d.getDate() - (6 - i));
-          return d.toISOString().split('T')[0];
-        }).map(async (date) => {
-          const r = await reportsApi.daily(date);
-          return { date, label: shortDate(date), revenue: r.totalRevenueCents };
-        }),
+      const to = new Date();
+      const from = new Date(to.getTime() - 6 * 86_400_000);
+      const fromStr = from.toISOString().split('T')[0];
+      const toStr = to.toISOString().split('T')[0];
+      const range = await reportsApi.dailyRange(fromStr, toStr);
+      setWeekData(
+        range.days.map((d) => ({
+          date: d.date,
+          label: shortDate(d.date),
+          revenue: d.revenueCents,
+        })),
       );
-      setWeekData(results);
     } catch {
       toast.error('Gagal memuat data mingguan');
     } finally {
@@ -144,7 +148,7 @@ export function AnalyticsDashboard() {
 
       {/* Daily tab */}
       {activeTab === 'daily' && (
-        <div className="space-y-5" role="tabpanel" aria-live="polite">
+        <div className="space-y-5" role="tabpanel" aria-labelledby={`reports-tab-${activeTab}`}>
           {/* 7-day bar chart */}
           <Card>
             <h3 className="font-bold text-ink mb-4">Pendapatan 7 Hari Terakhir</h3>
@@ -224,7 +228,7 @@ export function AnalyticsDashboard() {
                           <Td className="text-ink-muted">{r.employeeName}</Td>
                           <Td numeric><Money value={r.totalAmountCents} /></Td>
                           <Td>
-                            <Badge variant={statusVariant(r.status)}>{r.status}</Badge>
+                            <Badge variant={statusVariant(r.status)}>{STATUS_LABEL[r.status] ?? r.status}</Badge>
                           </Td>
                         </Tr>
                       ))}
@@ -241,7 +245,7 @@ export function AnalyticsDashboard() {
 
       {/* Monthly tab */}
       {activeTab === 'monthly' && (
-        <div className="space-y-5" role="tabpanel" aria-live="polite">
+        <div className="space-y-5" role="tabpanel" aria-labelledby={`reports-tab-${activeTab}`}>
           <Card>
             <div className="flex items-center gap-3 mb-4 flex-wrap">
               <h3 className="font-bold text-ink">Laporan Bulanan</h3>
@@ -353,7 +357,7 @@ export function AnalyticsDashboard() {
 
       {/* Export tab */}
       {activeTab === 'export' && (
-        <div role="tabpanel" aria-live="polite">
+        <div role="tabpanel" aria-labelledby="reports-tab-export">
           <ExcelReportExport />
         </div>
       )}

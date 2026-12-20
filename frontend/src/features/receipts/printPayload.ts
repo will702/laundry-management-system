@@ -30,14 +30,17 @@ export interface PrintPayload {
   items: PrintPayloadItem[];
 }
 
-/** API stores amounts in sen (1/100 Rp) despite *Cents field names */
-export function toRupiah(cents: number): number {
-  return Math.round(cents / 100);
+/** Amounts are whole-Rupiah integers in *Cents-named fields (legacy naming). */
+export function toRupiah(amountCents: number): number {
+  return Math.round(amountCents);
 }
 
-export function formatRupiahFromCents(cents: number): string {
-  return `Rp ${toRupiah(cents).toLocaleString('id-ID')}`;
+export function formatRupiah(amountCents: number): string {
+  return `Rp ${toRupiah(amountCents).toLocaleString('id-ID')}`;
 }
+
+/** Legacy alias kept for existing call sites. */
+export const formatRupiahFromCents = formatRupiah;
 
 export function parsePrintPayload(raw: unknown): PrintPayload {
   const d = raw as Record<string, unknown>;

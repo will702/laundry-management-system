@@ -30,6 +30,7 @@ export function Modal({
   noPadding = false,
 }: ModalProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   // Keyboard: Escape to close
   useEffect(() => {
@@ -39,9 +40,10 @@ export function Modal({
     return () => document.removeEventListener('keydown', handler);
   }, [open, onClose]);
 
-  // Focus trap
+  // Focus trap + restore focus to the trigger on close
   useEffect(() => {
     if (!open) return;
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
     const el = contentRef.current;
     if (!el) return;
     const focusable = el.querySelectorAll<HTMLElement>(
@@ -60,7 +62,10 @@ export function Modal({
       }
     };
     el.addEventListener('keydown', trap);
-    return () => el.removeEventListener('keydown', trap);
+    return () => {
+      el.removeEventListener('keydown', trap);
+      restoreFocusRef.current?.focus();
+    };
   }, [open]);
 
   // Body scroll lock
@@ -105,9 +110,6 @@ export function Modal({
             animate="visible"
             exit="exit"
           >
-            {/* Signature gradient hairline */}
-            <div className="absolute inset-x-0 top-0 h-0.5 gradient-brand" aria-hidden="true" />
-
             {/* Header */}
             {title && (
               <div className="flex items-center justify-between px-5 py-4 border-b border-border">

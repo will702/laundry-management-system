@@ -34,10 +34,6 @@ interface DeletedReceipt {
   items: DeletedReceiptItem[];
 }
 
-function toRupiah(cents: number): number {
-  return Math.round(cents / 100);
-}
-
 export const AuditDashboard: React.FC = () => {
   const [auditData, setAuditData] = useState<EmployeeAuditSummary[]>([]);
   const [deletedReceipts, setDeletedReceipts] = useState<DeletedReceipt[]>([]);
@@ -100,7 +96,7 @@ export const AuditDashboard: React.FC = () => {
         ]}
       />
 
-      <div id="audit-tab-panel" role="tabpanel" aria-live="polite">
+      <div id="audit-panel" role="tabpanel" aria-labelledby={`audit-tab-${activeAuditTab}`}>
         {activeAuditTab === 'summary' && (
           <div className="space-y-4">
             <div className="rounded-xl bg-brand-50 p-4">
@@ -134,7 +130,7 @@ export const AuditDashboard: React.FC = () => {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-ink-muted">Pendapatan</span>
-                          <Money value={toRupiah(emp.totalRevenueCents)} />
+                          <Money value={emp.totalRevenueCents} />
                         </div>
                         <div className="flex justify-between">
                           <span className="text-ink-muted">Bon dihapus</span>
@@ -186,7 +182,7 @@ export const AuditDashboard: React.FC = () => {
                           </div>
                         </div>
                         <div className="text-right shrink-0 space-y-1">
-                          <Money value={toRupiah(receipt.totalAmountCents)} className="text-lg" />
+                          <Money value={receipt.totalAmountCents} className="text-lg" />
                           <div><Badge variant="danger">DIHAPUS</Badge></div>
                         </div>
                       </div>
@@ -210,7 +206,7 @@ export const AuditDashboard: React.FC = () => {
                                 {item.quantity}× {item.serviceName}
                                 {item.itemType ? ` (${item.itemType})` : ''}
                               </span>
-                              <Money value={toRupiah(item.lineTotal)} bare className="text-xs" />
+                              <Money value={item.lineTotal} bare className="text-xs" />
                             </div>
                           ))}
                         </div>

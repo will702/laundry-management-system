@@ -17,4 +17,9 @@ export class CreateEmployeeDto {
   @IsString()
   @IsOptional()
   address?: string;
+
+  // Shared secret required for self-registration (checked in the controller)
+  @IsString()
+  @IsOptional()
+  registrationCode?: string;
 }

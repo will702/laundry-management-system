@@ -18,25 +18,31 @@ interface CategoryForm { name: string; description: string; }
 interface UnitForm { name: string; description: string; }
 interface ServiceForm {
   name: string;
-  category_id: string;
-  unit_id: string;
-  base_price: string;
-  duration_days: number;
-  duration_hours: number;
-  duration_minutes: number;
+  categoryId: string;
+  unitId: string;
+  basePrice: string;
+  durationDays: number;
+  durationHours: number;
+  durationMinutes: number;
 }
-interface PackageServiceItem { service_id: string; quantity: number; }
 interface PackageForm {
   name: string;
   description: string;
-  services: PackageServiceItem[];
-  discount_percent: number;
+  serviceIds: string[];
+  discountPercent: number;
 }
 
 type CustomTab = 'categories' | 'units' | 'services' | 'packages';
 
+/** Pull the first human-readable message out of a NestJS error response. */
+function apiErrorMessage(err: unknown, fallback: string): string {
+  const axiosErr = err as { response?: { data?: { message?: string | string[] } } };
+  const msg = axiosErr.response?.data?.message;
+  const detail = Array.isArray(msg) ? msg[0] : msg;
+  return detail || fallback;
+}
+
 export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
-  employee,
   onDataUpdate,
 }) => {
   const [activeCustomTab, setActiveCustomTab] = useState<CustomTab>('categories');
@@ -56,13 +62,13 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
 
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [serviceForm, setServiceForm] = useState<ServiceForm>({
-    name: '', category_id: '', unit_id: '', base_price: '',
-    duration_days: 0, duration_hours: 0, duration_minutes: 0,
+    name: '', categoryId: '', unitId: '', basePrice: '',
+    durationDays: 0, durationHours: 0, durationMinutes: 0,
   });
 
   const [showPackageForm, setShowPackageForm] = useState(false);
   const [packageForm, setPackageForm] = useState<PackageForm>({
-    name: '', description: '', services: [], discount_percent: 0,
+    name: '', description: '', serviceIds: [], discountPercent: 0,
   });
 
   useEffect(() => { loadAllData(); }, []);
@@ -97,14 +103,16 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
     if (!categoryForm.name.trim()) return;
     setLoading(true);
     try {
-      await apiClient.post('/categories', { ...categoryForm, created_by_employee_id: employee.id });
+      await apiClient.post('/categories', {
+        name: categoryForm.name,
+        description: categoryForm.description || undefined,
+      });
       setCategoryForm({ name: '', description: '' });
       setShowCategoryForm(false);
       await refreshData();
       toast.success('Kategori berhasil ditambahkan!');
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { detail?: string } } };
-      toast.error('Error: ' + (axiosErr.response?.data?.detail || 'Gagal menambah kategori'));
+      toast.error('Error: ' + apiErrorMessage(err, 'Gagal menambah kategori'));
     }
     setLoading(false);
   };
@@ -114,58 +122,71 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
     if (!unitForm.name.trim()) return;
     setLoading(true);
     try {
-      await apiClient.post('/units', { ...unitForm, created_by_employee_id: employee.id });
+      await apiClient.post('/units', {
+        name: unitForm.name,
+        description: unitForm.description || undefined,
+      });
       setUnitForm({ name: '', description: '' });
       setShowUnitForm(false);
       await refreshData();
       toast.success('Satuan berhasil ditambahkan!');
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { detail?: string } } };
-      toast.error('Error: ' + (axiosErr.response?.data?.detail || 'Gagal menambah satuan'));
+      toast.error('Error: ' + apiErrorMessage(err, 'Gagal menambah satuan'));
     }
     setLoading(false);
   };
 
   const handleCreateService = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!serviceForm.name.trim() || !serviceForm.category_id || !serviceForm.unit_id) return;
+    if (!serviceForm.name.trim() || !serviceForm.categoryId || !serviceForm.unitId) return;
     setLoading(true);
     try {
       await apiClient.post('/services', {
-        ...serviceForm,
-        base_price: parseFloat(serviceForm.base_price),
-        duration_days: parseInt(String(serviceForm.duration_days)),
-        duration_hours: parseInt(String(serviceForm.duration_hours)),
-        duration_minutes: parseInt(String(serviceForm.duration_minutes)),
-        created_by_employee_id: employee.id,
+        name: serviceForm.name,
+        categoryId: serviceForm.categoryId,
+        unitId: serviceForm.unitId,
+        basePriceCents: Math.round(parseFloat(serviceForm.basePrice) || 0),
+        durationDays: serviceForm.durationDays,
+        durationHours: serviceForm.durationHours,
+        durationMinutes: serviceForm.durationMinutes,
       });
       setServiceForm({
-        name: '', category_id: '', unit_id: '', base_price: '',
-        duration_days: 0, duration_hours: 0, duration_minutes: 0,
+        name: '', categoryId: '', unitId: '', basePrice: '',
+        durationDays: 0, durationHours: 0, durationMinutes: 0,
       });
       setShowServiceForm(false);
       await refreshData();
       toast.success('Layanan berhasil ditambahkan!');
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { detail?: string } } };
-      toast.error('Error: ' + (axiosErr.response?.data?.detail || 'Gagal menambah layanan'));
+      toast.error('Error: ' + apiErrorMessage(err, 'Gagal menambah layanan'));
     }
     setLoading(false);
   };
 
+  // Package price preview — mirrors the server's computation:
+  // total = sum of member service prices, discounted = total × (1 − %/100)
+  const packageTotal = packageForm.serviceIds.reduce(
+    (sum, id) => sum + (services.find((s) => s.id === id)?.basePriceCents ?? 0), 0,
+  );
+  const packageDiscounted = Math.round(packageTotal * (1 - packageForm.discountPercent / 100));
+
   const handleCreatePackage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!packageForm.name.trim() || packageForm.services.length === 0) return;
+    if (!packageForm.name.trim() || packageForm.serviceIds.length === 0) return;
     setLoading(true);
     try {
-      await apiClient.post('/packages', { ...packageForm, created_by_employee_id: employee.id });
-      setPackageForm({ name: '', description: '', services: [], discount_percent: 0 });
+      await apiClient.post('/packages', {
+        name: packageForm.name,
+        description: packageForm.description || undefined,
+        serviceIds: packageForm.serviceIds,
+        discountedPriceCents: packageDiscounted,
+      });
+      setPackageForm({ name: '', description: '', serviceIds: [], discountPercent: 0 });
       setShowPackageForm(false);
       await refreshData();
       toast.success('Paket berhasil ditambahkan!');
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { detail?: string } } };
-      toast.error('Error: ' + (axiosErr.response?.data?.detail || 'Gagal menambah paket'));
+      toast.error('Error: ' + apiErrorMessage(err, 'Gagal menambah paket'));
     }
     setLoading(false);
   };
@@ -174,25 +195,22 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
     if (services.length === 0) return;
     setPackageForm({
       ...packageForm,
-      services: [...packageForm.services, { service_id: services[0].id, quantity: 1 }],
+      serviceIds: [...packageForm.serviceIds, services[0].id],
     });
   };
 
   const removeServiceFromPackage = (index: number) => {
     setPackageForm({
       ...packageForm,
-      services: packageForm.services.filter((_, i) => i !== index),
+      serviceIds: packageForm.serviceIds.filter((_, i) => i !== index),
     });
   };
 
-  const updatePackageService = (
-    index: number,
-    field: keyof PackageServiceItem,
-    value: string | number,
-  ) => {
-    const updatedServices = [...packageForm.services];
-    updatedServices[index] = { ...updatedServices[index], [field]: value };
-    setPackageForm({ ...packageForm, services: updatedServices });
+  const updatePackageService = (index: number, serviceId: string) => {
+    setPackageForm({
+      ...packageForm,
+      serviceIds: packageForm.serviceIds.map((id, i) => (i === index ? serviceId : id)),
+    });
   };
 
   const formatDuration = (days: number, hours: number, minutes: number) => {
@@ -235,7 +253,7 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
         />
       </div>
 
-      <div id="custom-tab-panel" role="tabpanel" aria-live="polite">
+      <div id="catalog-panel" role="tabpanel" aria-labelledby={`catalog-tab-${activeCustomTab}`}>
         {/* ── Categories ─────────────────────────────────────────────── */}
         {activeCustomTab === 'categories' && (
           <div className="space-y-4">
@@ -392,24 +410,24 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                     />
                     <Select
                       label="Kategori"
-                      value={serviceForm.category_id}
-                      onChange={(e) => setServiceForm({ ...serviceForm, category_id: e.target.value })}
+                      value={serviceForm.categoryId}
+                      onChange={(e) => setServiceForm({ ...serviceForm, categoryId: e.target.value })}
                       required
                       options={[{ value: '', label: 'Pilih Kategori' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
                     />
                     <Select
                       label="Satuan"
-                      value={serviceForm.unit_id}
-                      onChange={(e) => setServiceForm({ ...serviceForm, unit_id: e.target.value })}
+                      value={serviceForm.unitId}
+                      onChange={(e) => setServiceForm({ ...serviceForm, unitId: e.target.value })}
                       required
                       options={[{ value: '', label: 'Pilih Satuan' }, ...units.map((u) => ({ value: u.id, label: u.name }))]}
                     />
                     <Input
-                      label="Harga per satuan"
+                      label="Harga per satuan (Rp)"
                       type="number"
                       placeholder="0"
-                      value={serviceForm.base_price}
-                      onChange={(e) => setServiceForm({ ...serviceForm, base_price: e.target.value })}
+                      value={serviceForm.basePrice}
+                      onChange={(e) => setServiceForm({ ...serviceForm, basePrice: e.target.value })}
                       required
                     />
                   </div>
@@ -422,20 +440,20 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                     <div className="grid grid-cols-3 gap-4">
                       <Select
                         label="Hari"
-                        value={serviceForm.duration_days}
-                        onChange={(e) => setServiceForm({ ...serviceForm, duration_days: parseInt(e.target.value) })}
+                        value={serviceForm.durationDays}
+                        onChange={(e) => setServiceForm({ ...serviceForm, durationDays: parseInt(e.target.value) })}
                         options={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 21, 30].map((d) => ({ value: d, label: `${d} hari` }))}
                       />
                       <Select
                         label="Jam"
-                        value={serviceForm.duration_hours}
-                        onChange={(e) => setServiceForm({ ...serviceForm, duration_hours: parseInt(e.target.value) })}
+                        value={serviceForm.durationHours}
+                        onChange={(e) => setServiceForm({ ...serviceForm, durationHours: parseInt(e.target.value) })}
                         options={Array.from({ length: 24 }, (_, i) => ({ value: i, label: `${i} jam` }))}
                       />
                       <Select
                         label="Menit"
-                        value={serviceForm.duration_minutes}
-                        onChange={(e) => setServiceForm({ ...serviceForm, duration_minutes: parseInt(e.target.value) })}
+                        value={serviceForm.durationMinutes}
+                        onChange={(e) => setServiceForm({ ...serviceForm, durationMinutes: parseInt(e.target.value) })}
                         options={[0, 15, 30, 45].map((m) => ({ value: m, label: `${m} menit` }))}
                       />
                     </div>
@@ -443,7 +461,7 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                     <div className="rounded-lg bg-success-light p-3">
                       <div className="text-sm font-semibold text-success-dark mb-1">Preview Estimasi</div>
                       <div className="text-sm text-success-dark/90">
-                        {serviceForm.duration_days === 0 && serviceForm.duration_hours === 0 && serviceForm.duration_minutes === 0 ? (
+                        {serviceForm.durationDays === 0 && serviceForm.durationHours === 0 && serviceForm.durationMinutes === 0 ? (
                           'Selesai dalam hitungan menit (Instan)'
                         ) : (
                           <>
@@ -452,9 +470,9 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                               {(() => {
                                 const now = new Date();
                                 const totalMinutes =
-                                  serviceForm.duration_days * 24 * 60 +
-                                  serviceForm.duration_hours * 60 +
-                                  serviceForm.duration_minutes;
+                                  serviceForm.durationDays * 24 * 60 +
+                                  serviceForm.durationHours * 60 +
+                                  serviceForm.durationMinutes;
                                 const completionTime = new Date(now.getTime() + totalMinutes * 60 * 1000);
                                 return completionTime.toLocaleString('id-ID', {
                                   weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
@@ -495,7 +513,7 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                           <p className="text-sm text-ink-muted">{service.category?.name}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <Money value={service.basePriceCents / 100} />
+                          <Money value={service.basePriceCents} />
                           <span className="text-xs text-ink-faint">/{service.unit?.name}</span>
                         </div>
                       </div>
@@ -564,34 +582,25 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                       </Button>
                     </div>
 
-                    {packageForm.services.length === 0 ? (
+                    {packageForm.serviceIds.length === 0 ? (
                       <div className="text-center text-sm text-ink-faint py-4 border border-dashed border-border rounded-lg">
                         Belum ada layanan dalam paket. Klik "Tambah Layanan".
                       </div>
                     ) : (
-                      packageForm.services.map((serviceItem, index) => (
-                        <div key={index} className="flex items-end gap-3 bg-surface p-3 rounded-lg border border-border">
+                      packageForm.serviceIds.map((serviceId, index) => (
+                        <div key={index} className="flex items-center gap-3 bg-surface p-3 rounded-lg border border-border">
                           <div className="flex-1 min-w-0">
                             <Select
                               label={`Layanan ${index + 1}`}
-                              value={serviceItem.service_id}
-                              onChange={(e) => updatePackageService(index, 'service_id', e.target.value)}
+                              value={serviceId}
+                              onChange={(e) => updatePackageService(index, e.target.value)}
                               required
                               options={services.map((s) => ({
                                 value: s.id,
-                                label: `${s.name} - Rp ${(s.basePriceCents / 100).toLocaleString('id-ID')}`,
+                                label: `${s.name} - Rp ${s.basePriceCents.toLocaleString('id-ID')}`,
                               }))}
                             />
                           </div>
-                          <Input
-                            label="Qty"
-                            type="number"
-                            min="1"
-                            aria-label={`Jumlah layanan ke-${index + 1}`}
-                            value={serviceItem.quantity}
-                            onChange={(e) => updatePackageService(index, 'quantity', parseInt(e.target.value) || 1)}
-                            className="w-20 text-center"
-                          />
                           <Button
                             type="button"
                             variant="danger"
@@ -614,8 +623,8 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                         min="0"
                         max="100"
                         aria-label="Diskon paket persen"
-                        value={packageForm.discount_percent}
-                        onChange={(e) => setPackageForm({ ...packageForm, discount_percent: parseFloat(e.target.value) || 0 })}
+                        value={packageForm.discountPercent}
+                        onChange={(e) => setPackageForm({ ...packageForm, discountPercent: Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)) })}
                         className="w-20 text-center"
                         placeholder="0"
                       />
@@ -623,10 +632,23 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                     </div>
                   </div>
 
+                  {packageForm.serviceIds.length > 0 && (
+                    <div className="flex justify-end items-baseline gap-3 text-sm">
+                      {packageDiscounted < packageTotal && (
+                        <span className="text-xs text-ink-faint line-through font-mono">
+                          Rp {packageTotal.toLocaleString('id-ID')}
+                        </span>
+                      )}
+                      <span className="font-semibold text-ink">
+                        Harga paket: Rp {packageDiscounted.toLocaleString('id-ID')}
+                      </span>
+                    </div>
+                  )}
+
                   <Button
                     type="submit"
                     loading={loading}
-                    disabled={packageForm.services.length === 0}
+                    disabled={packageForm.serviceIds.length === 0}
                     icon={<Save size={15} />}
                   >
                     Simpan Paket
@@ -655,9 +677,9 @@ export const CustomizationManager: React.FC<CustomizationManagerProps> = ({
                         <Badge variant="default">{pkg.packageServices.length} layanan</Badge>
                         <div className="text-right">
                           <div className="text-xs text-ink-faint line-through font-mono">
-                            Rp {(pkg.totalPriceCents / 100).toLocaleString('id-ID')}
+                            Rp {pkg.totalPriceCents.toLocaleString('id-ID')}
                           </div>
-                          <Money value={pkg.discountedPriceCents / 100} className="text-base" />
+                          <Money value={pkg.discountedPriceCents} className="text-base" />
                         </div>
                       </div>
                     </Card>

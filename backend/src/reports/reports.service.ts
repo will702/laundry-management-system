@@ -1,63 +1,106 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Readable } from 'stream';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { StorageService } from '../common/storage/storage.service';
+import { parseDayBounds, daysBetween } from '../common/parse-date.util';
 import * as ExcelJS from 'exceljs';
+
+// Header fields shared by list-style report queries — slim select, no items join.
+const RECEIPT_SELECT = {
+  id: true,
+  clientName: true,
+  employeeName: true,
+  subtotalCents: true,
+  discountPercent: true,
+  totalAmountCents: true,
+  status: true,
+  createdAt: true,
+} as const;
 
 @Injectable()
 export class ReportsService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly storage: StorageService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  /** Build UTC start/end for a given date string (YYYY-MM-DD) */
-  private dayBounds(dateStr: string): { start: Date; end: Date } {
-    const d = new Date(dateStr + 'T00:00:00Z');
-    const start = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0));
-    const end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59, 59, 999));
-    return { start, end };
-  }
-
-  /** Build UTC start/end for a full month */
   private monthBounds(year: number, month: number): { start: Date; end: Date } {
     const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
     const end = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999)); // day 0 = last day of prev month
     return { start, end };
   }
 
-  /** Format cents as IDR string (e.g. 50000 → "Rp 50.000") */
-  private formatIDR(cents: number): string {
-    return 'Rp ' + cents.toLocaleString('id-ID');
-  }
-
   // ── Daily sales ───────────────────────────────────────────────────────────
 
   async getDailySales(dateStr: string) {
-    const { start, end } = this.dayBounds(dateStr);
+    const { start, end } = parseDayBounds(dateStr, 'date', 'today');
 
     const receipts = await this.prisma.receipt.findMany({
       where: {
         isDeleted: false,
         createdAt: { gte: start, lte: end },
       },
-      include: { items: true },
+      select: RECEIPT_SELECT,
       orderBy: { createdAt: 'asc' },
     });
 
     const totalRevenueCents = receipts.reduce((s, r) => s + r.totalAmountCents, 0);
     const totalSubtotalCents = receipts.reduce((s, r) => s + r.subtotalCents, 0);
-    const totalDiscountCents = totalSubtotalCents - totalRevenueCents;
 
     return {
       date: dateStr,
       receiptCount: receipts.length,
       totalRevenueCents,
       totalSubtotalCents,
-      totalDiscountCents,
+      totalDiscountCents: totalSubtotalCents - totalRevenueCents,
       receipts,
+    };
+  }
+
+  // ── Daily range (one query for multi-day charts) ──────────────────────────
+
+  /**
+   * Per-day totals for a `from`–`to` range (inclusive, max 62 days).
+   * Missing days are zero-filled so charts get a continuous axis.
+   */
+  async getDailyRange(fromStr: string, toStr: string) {
+    parseDayBounds(fromStr, 'from');
+    parseDayBounds(toStr, 'to');
+    const span = daysBetween(fromStr, toStr);
+    if (span < 0) throw new BadRequestException('from must be before to');
+    if (span > 62) throw new BadRequestException('Range is limited to 62 days');
+
+    const start = new Date(fromStr + 'T00:00:00Z');
+    const end = new Date(toStr + 'T23:59:59.999Z');
+
+    const receipts = await this.prisma.receipt.findMany({
+      where: {
+        isDeleted: false,
+        createdAt: { gte: start, lte: end },
+      },
+      select: { totalAmountCents: true, subtotalCents: true, createdAt: true },
+    });
+
+    const byDay = new Map<string, { receiptCount: number; revenueCents: number }>();
+    for (const r of receipts) {
+      const day = r.createdAt.toISOString().split('T')[0];
+      const entry = byDay.get(day) ?? { receiptCount: 0, revenueCents: 0 };
+      entry.receiptCount += 1;
+      entry.revenueCents += r.totalAmountCents;
+      byDay.set(day, entry);
+    }
+
+    // Zero-fill the full range
+    const days: Array<{ date: string; receiptCount: number; revenueCents: number }> = [];
+    for (let i = 0; i <= span; i++) {
+      const d = new Date(start.getTime() + i * 86_400_000).toISOString().split('T')[0];
+      const entry = byDay.get(d) ?? { receiptCount: 0, revenueCents: 0 };
+      days.push({ date: d, ...entry });
+    }
+
+    return {
+      from: fromStr,
+      to: toStr,
+      totalReceiptCount: receipts.length,
+      totalRevenueCents: receipts.reduce((s, r) => s + r.totalAmountCents, 0),
+      days,
     };
   }
 
@@ -71,16 +114,7 @@ export class ReportsService {
         isDeleted: false,
         createdAt: { gte: start, lte: end },
       },
-      select: {
-        id: true,
-        clientName: true,
-        employeeName: true,
-        subtotalCents: true,
-        discountPercent: true,
-        totalAmountCents: true,
-        status: true,
-        createdAt: true,
-      },
+      select: RECEIPT_SELECT,
       orderBy: { createdAt: 'asc' },
     });
 
@@ -116,8 +150,11 @@ export class ReportsService {
   // ── Excel export ──────────────────────────────────────────────────────────
 
   async generateExcel(startDateStr: string, endDateStr: string, includeDeleted = false): Promise<ExcelJS.Buffer> {
-    const { start } = this.dayBounds(startDateStr);
-    const { end } = this.dayBounds(endDateStr);
+    const { start } = parseDayBounds(startDateStr, 'start_date');
+    const { end } = parseDayBounds(endDateStr, 'end_date');
+    const span = daysBetween(startDateStr, endDateStr);
+    if (span < 0) throw new BadRequestException('start_date must be before end_date');
+    if (span > 365) throw new BadRequestException('Export range is limited to 366 days');
 
     const receipts = await this.prisma.receipt.findMany({
       where: {
@@ -195,7 +232,7 @@ export class ReportsService {
     const activeCount = receipts.filter(r => !r.isDeleted).length;
     const deletedCount = receipts.filter(r => r.isDeleted).length;
 
-    const summaryData = [
+    const summaryData: Array<[string, string | number]> = [
       ['Laporan Laundry', ''],
       ['Periode', `${startDateStr} s/d ${endDateStr}`],
       ['', ''],
@@ -240,54 +277,5 @@ export class ReportsService {
     sumSheet.getColumn(3).width = 20;
 
     return workbook.xlsx.writeBuffer();
-  }
-
-  // ── Scheduled report storage ──────────────────────────────────────────────
-
-  async generateAndSaveReport(
-    reportType: 'daily' | 'weekly' | 'monthly',
-    startDateStr: string,
-    endDateStr: string,
-  ): Promise<{ id: string; filePath: string; filename: string; reportType: string; createdAt: Date }> {
-    const buffer = await this.generateExcel(startDateStr, endDateStr, false);
-    const filename = `${reportType}_${startDateStr}_to_${endDateStr}_${Date.now()}.xlsx`;
-
-    // filePath is an opaque storage reference (gs:// URI in prod, disk path locally).
-    const filePath = await this.storage.save(
-      filename,
-      Buffer.from(buffer as ArrayBuffer),
-    );
-
-    const record = await this.prisma.scheduledReport.create({
-      data: {
-        reportType,
-        periodStart: new Date(startDateStr + 'T00:00:00Z'),
-        periodEnd: new Date(endDateStr + 'T23:59:59Z'),
-        filePath,
-        filename,
-        fileSize: (buffer as ArrayBuffer).byteLength,
-        status: 'completed',
-      },
-    });
-
-    return record;
-  }
-
-  async listScheduledReports(limit = 20) {
-    return this.prisma.scheduledReport.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: limit,
-    });
-  }
-
-  async getScheduledReportStream(id: string): Promise<{ stream: Readable; filename: string }> {
-    const record = await this.prisma.scheduledReport.findUnique({ where: { id } });
-    if (!record) throw new NotFoundException(`Report ${id} not found`);
-    try {
-      const stream = await this.storage.getStream(record.filePath);
-      return { stream, filename: record.filename };
-    } catch {
-      throw new NotFoundException('Report file not found in storage');
-    }
   }
 }

@@ -20,7 +20,7 @@ interface MoneyProps {
 }
 
 /**
- * The canonical money element: JetBrains Mono, amber `--amount`, tabular numerics.
+ * The canonical money element: system mono, amber `--amount`, tabular numerics.
  * Use this everywhere a Rupiah figure appears (the Mono-for-Money rule).
  */
 export function Money({ value, bare = false, animate = false, className }: MoneyProps) {

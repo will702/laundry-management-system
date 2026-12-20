@@ -2,7 +2,8 @@
  * BottomNav — mobile navigation tab bar (hidden on md+).
  *
  * Touch-optimised: 44px+ tap targets, active indicator via Framer Motion
- * shared layout animation (layoutId="bottom-nav-pill").
+ * shared layout animation (layoutId="bottom-nav-pill"), critically damped.
+ * Sits on the frosted chrome material — content scrolls beneath it.
  */
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
@@ -25,7 +26,7 @@ export function BottomNav({ employee }: BottomNavProps) {
       aria-label="Navigasi mobile"
       className={cn(
         'md:hidden fixed bottom-0 left-0 right-0 z-sticky',
-        'gradient-chrome border-t border-surface-inverse-overlay',
+        'chrome-material border-t border-border',
         'safe-bottom',
       )}
       style={{ paddingBottom: 'var(--safe-bottom)' }}
@@ -49,11 +50,11 @@ export function BottomNav({ employee }: BottomNavProps) {
                 {isActive && (
                   <motion.span
                     layoutId="bottom-nav-pill"
-                    className="absolute inset-x-2 top-1.5 h-8 rounded-lg gradient-brand shadow-glow-sm"
+                    className="absolute inset-x-2 top-1.5 h-8 rounded-lg bg-brand-600 shadow-xs"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
                   />
                 )}
               </AnimatePresence>
@@ -63,13 +64,13 @@ export function BottomNav({ employee }: BottomNavProps) {
                 aria-hidden="true"
                 className={cn(
                   'relative shrink-0 transition-colors duration-[120ms]',
-                  isActive ? 'text-white' : 'text-on-dark-faint',
+                  isActive ? 'text-white' : 'text-ink-faint',
                 )}
               />
               <span
                 className={cn(
                   'relative text-[10px] font-semibold leading-none transition-colors duration-[120ms]',
-                  isActive ? 'text-white' : 'text-on-dark-faint',
+                  isActive ? 'text-white' : 'text-ink-faint',
                 )}
               >
                 {item.label}

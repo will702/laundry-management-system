@@ -19,11 +19,15 @@ export const tween = (duration = 0.22): Transition => ({
   duration,
 });
 
-export const spring = (stiffness = 400, damping = 35): Transition => ({
+/**
+ * Default UI spring — critically damped (no overshoot), ~0.35s response,
+ * per Apple's "Designing Fluid Interfaces" defaults. Reserve bounce for
+ * momentum-driven gestures and rare delight moments (see successPop).
+ */
+export const spring = (): Transition => ({
   type: 'spring',
-  stiffness,
-  damping,
-  mass: 1,
+  bounce: 0,
+  duration: 0.35,
 });
 
 export const QUICK: Transition = tween(0.15);
@@ -57,11 +61,11 @@ export const backdropVariants: Variants = {
   exit:    { opacity: 0, transition: { duration: 0.15 } },
 };
 
-/** Route page transitions — slide direction based on route */
+/** Route page transitions — cross-fade (calm, no directional slide) */
 export const pageVariants: Variants = {
-  hidden:  { opacity: 0, x: 12 },
-  visible: { opacity: 1, x: 0,  transition: tween(0.22) },
-  exit:    { opacity: 0, x: -8, transition: tween(0.15) },
+  hidden:  { opacity: 0 },
+  visible: { opacity: 1, transition: tween(0.18) },
+  exit:    { opacity: 0, transition: { duration: 0.12 } },
 };
 
 /** Bottom nav slide-up on mobile */

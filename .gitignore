@@ -101,10 +101,13 @@ android-sdk/
 backend/dist/
 backend/node_modules/
 backend/.env
+backend/.env.demo
+frontend/.env
 backend/dev.db
 backend/dev.db-journal
 backend/*.db
 backend/reports/
+backend/storage/
 
 # Prisma
 backend/prisma/migrations-sqlite/
@@ -119,3 +122,5 @@ packages/*/node_modules/
 # Prisma SQLite databases
 backend/prisma/*.db
 backend/prisma/*.db-journal
+.env*
+.neon

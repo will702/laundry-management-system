@@ -1,11 +1,12 @@
 import {
-  Controller, Get, Param, Query, Res, UseGuards, BadRequestException,
+  Controller, Get, Query, Res, UseGuards, BadRequestException,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { ReportsService } from './reports.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { parseDayBounds } from '../common/parse-date.util';
 
 @Controller('reports')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -16,7 +17,17 @@ export class ReportsController {
   @Get('daily-sales')
   getDailySales(@Query('date') date?: string) {
     const dateStr = date ?? new Date().toISOString().split('T')[0];
+    parseDayBounds(dateStr, 'date'); // validate before hitting the DB
     return this.reportsService.getDailySales(dateStr);
+  }
+
+  /** GET /reports/daily-range?from=YYYY-MM-DD&to=YYYY-MM-DD — per-day totals in one query */
+  @Get('daily-range')
+  getDailyRange(@Query('from') from?: string, @Query('to') to?: string) {
+    if (!from || !to) {
+      throw new BadRequestException('from and to are required (YYYY-MM-DD)');
+    }
+    return this.reportsService.getDailyRange(from, to);
   }
 
   @Get('monthly-sales')
@@ -31,23 +42,6 @@ export class ReportsController {
       throw new BadRequestException('Invalid year or month');
     }
     return this.reportsService.getMonthlySales(y, m);
-  }
-
-  // ── Scheduled reports ───────────────────────────────────────────────────
-
-  /** GET /reports/scheduled — list saved scheduled reports (most recent first) */
-  @Get('scheduled')
-  listScheduled() {
-    return this.reportsService.listScheduledReports();
-  }
-
-  /** GET /reports/scheduled/:id/download — stream the saved .xlsx file */
-  @Get('scheduled/:id/download')
-  async downloadScheduled(@Param('id') id: string, @Res() res: Response) {
-    const { stream, filename } = await this.reportsService.getScheduledReportStream(id);
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-    stream.pipe(res);
   }
 
   // ── On-demand Excel export ───────────────────────────────────────────────

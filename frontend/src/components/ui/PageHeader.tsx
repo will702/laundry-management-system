@@ -16,8 +16,8 @@ export function PageHeader({ title, description, kicker, action, className }: Pa
       <div className="min-w-0">
         {kicker && (
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="h-3.5 w-1 rounded-full gradient-brand" aria-hidden="true" />
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-accent-600">
+            <span className="h-3.5 w-1 rounded-full bg-brand-600" aria-hidden="true" />
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-brand-600">
               {kicker}
             </span>
           </div>

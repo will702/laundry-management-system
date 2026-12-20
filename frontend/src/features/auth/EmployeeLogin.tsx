@@ -2,7 +2,7 @@
  * EmployeeLogin — the focal entry point for every user.
  *
  * Aesthetic: "Precision Linen" — deep navy brand, clean white card,
- * Plus Jakarta Sans typography. Confident, not decorative.
+ * System typography (SF Pro on Apple). Calm, not decorative.
  * PIN input is large, centered, monospace for clarity.
  */
 import React, { useState, useRef } from 'react';
@@ -17,14 +17,14 @@ import { fadeUp, scaleIn, staggerContainer, listItem } from '../../lib/motion';
 
 interface EmployeeLoginProps {
   onLogin: (employee: Employee) => void;
-  employees: Employee[];
+  hasEmployees: boolean;
   onShowAdminRegistration: () => void;
   onShowEmployeeRegistration: (show: boolean) => void;
 }
 
 export const EmployeeLogin: React.FC<EmployeeLoginProps> = ({
   onLogin,
-  employees,
+  hasEmployees,
   onShowAdminRegistration,
   onShowEmployeeRegistration,
 }) => {
@@ -82,11 +82,10 @@ export const EmployeeLogin: React.FC<EmployeeLoginProps> = ({
             'overflow-hidden',
           )}
         >
-          {/* Header strip */}
+          {/* Header strip — the single gradient in the product */}
           <div className="gradient-hero relative px-8 py-10 text-on-dark overflow-hidden">
-            <span className="pointer-events-none absolute -top-10 -right-8 h-40 w-40 rounded-full bg-accent-400/30 blur-2xl" aria-hidden="true" />
             <div className="relative flex items-center gap-3 mb-1">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl gradient-brand text-white shadow-glow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-xs">
                 <LogoIcon size={20} />
               </div>
               <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
@@ -164,10 +163,10 @@ export const EmployeeLogin: React.FC<EmployeeLoginProps> = ({
                 disabled={loading || pin.length < 4}
                 className={cn(
                   'w-full h-12 rounded-xl font-bold text-sm',
-                  'gradient-brand text-white shadow-glow-sm',
-                  'hover:shadow-glow hover:brightness-[1.06] active:brightness-95',
-                  'disabled:opacity-50 disabled:shadow-none disabled:brightness-100 disabled:cursor-not-allowed',
-                  'transition-[box-shadow,filter] duration-[150ms]',
+                  'bg-brand-600 text-white shadow-xs',
+                  'hover:bg-brand-700 active:bg-brand-800',
+                  'disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed',
+                  'transition-colors duration-[150ms]',
                   'focus-visible:ring-brand focus-visible:outline-none',
                 )}
               >
@@ -181,7 +180,7 @@ export const EmployeeLogin: React.FC<EmployeeLoginProps> = ({
             </form>
 
             {/* No-employees warning */}
-            {employees.length === 0 && (
+            {!hasEmployees && (
               <motion.div
                 variants={fadeUp}
                 initial="hidden"

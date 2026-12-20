@@ -20,8 +20,8 @@ function daysAgo(n: number, hour = 10): Date {
   return d;
 }
 
-function formatIDR(cents: number): string {
-  return `Rp ${(cents / 100).toLocaleString('id-ID')}`;
+function formatIDR(rupiah: number): string {
+  return `Rp ${rupiah.toLocaleString('id-ID')}`;
 }
 
 function computeTotals(
@@ -44,7 +44,6 @@ async function clearDemoData() {
   await prisma.unit.deleteMany();
   await prisma.client.deleteMany();
   await prisma.employee.deleteMany();
-  await prisma.scheduledReport.deleteMany();
 }
 
 async function seedSettings() {
@@ -126,7 +125,7 @@ async function seedCatalog() {
         name: 'Cuci Kiloan',
         categoryId: cuci.id,
         unitId: kg.id,
-        basePriceCents: 8000_00,
+        basePriceCents: 8000,
         durationDays: 2,
       },
     }),
@@ -135,7 +134,7 @@ async function seedCatalog() {
         name: 'Cuci Express',
         categoryId: cuci.id,
         unitId: kg.id,
-        basePriceCents: 12_000_00,
+        basePriceCents: 12_000,
         durationHours: 6,
       },
     }),
@@ -144,7 +143,7 @@ async function seedCatalog() {
         name: 'Setrika Kiloan',
         categoryId: setrika.id,
         unitId: kg.id,
-        basePriceCents: 6_000_00,
+        basePriceCents: 6_000,
         durationDays: 1,
       },
     }),
@@ -153,7 +152,7 @@ async function seedCatalog() {
         name: 'Setrika Satuan',
         categoryId: setrika.id,
         unitId: pcs.id,
-        basePriceCents: 8_000_00,
+        basePriceCents: 8_000,
         durationHours: 4,
       },
     }),
@@ -162,7 +161,7 @@ async function seedCatalog() {
         name: 'Dry Clean Jas',
         categoryId: dryClean.id,
         unitId: pcs.id,
-        basePriceCents: 45_000_00,
+        basePriceCents: 45_000,
         durationDays: 3,
       },
     }),
@@ -171,7 +170,7 @@ async function seedCatalog() {
         name: 'Dry Clean Gaun',
         categoryId: dryClean.id,
         unitId: pcs.id,
-        basePriceCents: 55_000_00,
+        basePriceCents: 55_000,
         durationDays: 3,
       },
     }),
@@ -180,7 +179,7 @@ async function seedCatalog() {
         name: 'Cuci Sepatu',
         categoryId: sepatu.id,
         unitId: pasang.id,
-        basePriceCents: 35_000_00,
+        basePriceCents: 35_000,
         durationDays: 2,
       },
     }),
@@ -189,7 +188,7 @@ async function seedCatalog() {
         name: 'Cuci Bed Cover',
         categoryId: cuci.id,
         unitId: pcs.id,
-        basePriceCents: 25_000_00,
+        basePriceCents: 25_000,
         durationDays: 2,
       },
     }),
@@ -198,7 +197,7 @@ async function seedCatalog() {
         name: 'Cuci Karpet',
         categoryId: cuci.id,
         unitId: pcs.id,
-        basePriceCents: 40_000_00,
+        basePriceCents: 40_000,
         durationDays: 3,
       },
     }),
@@ -207,7 +206,7 @@ async function seedCatalog() {
         name: 'Cuci Boneka',
         categoryId: cuci.id,
         unitId: pcs.id,
-        basePriceCents: 30_000_00,
+        basePriceCents: 30_000,
         durationDays: 2,
       },
     }),
@@ -219,8 +218,8 @@ async function seedCatalog() {
     data: {
       name: 'Paket Hemat',
       description: 'Cuci + setrika kiloan',
-      totalPriceCents: 140_000_00,
-      discountedPriceCents: 120_000_00,
+      totalPriceCents: 14_000,
+      discountedPriceCents: 12_000,
       packageServices: {
         create: [
           { serviceId: cuciKiloan.id },
@@ -234,8 +233,8 @@ async function seedCatalog() {
     data: {
       name: 'Paket Express',
       description: 'Cuci express + setrika satuan',
-      totalPriceCents: 200_000_00,
-      discountedPriceCents: 175_000_00,
+      totalPriceCents: 20_000,
+      discountedPriceCents: 17_500,
       packageServices: {
         create: [
           { serviceId: cuciExpress.id },

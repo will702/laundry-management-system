@@ -1,6 +1,11 @@
 import axios from 'axios';
 
-const BASE_URL = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3001';
+// Production builds are ALWAYS same-origin (Vercel serves /api from the same
+// domain) — immune to leaked VITE_BACKEND_URL values. Only local dev talks to
+// a separately running backend.
+const BASE_URL = import.meta.env.DEV
+  ? (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001')
+  : '';
 
 export const apiClient = axios.create({
   baseURL: `${BASE_URL}/api`,

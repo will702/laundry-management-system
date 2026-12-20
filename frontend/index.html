@@ -2,52 +2,26 @@
 <html lang="id">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
-        <!-- PWA Meta Tags -->
         <meta name="theme-color" content="#1d4278" />
         <meta name="description" content="Mass Laundry - Sistem manajemen laundry profesional dengan estimasi manual, kustomisasi lengkap, dan fitur paket." />
-        <meta name="keywords" content="laundry, manajemen, estimasi manual, kustomisasi, paket, bon, audit, laporan, PWA" />
         <meta name="author" content="Mass Laundry" />
 
-        <!-- Force no cache for logo updates -->
-        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-        <meta http-equiv="Pragma" content="no-cache" />
-        <meta http-equiv="Expires" content="0" />
-        <meta name="cache-control" content="no-cache" />
-        <!-- Apple PWA Meta Tags -->
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Mass Laundry" />
-        <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI5MCIgaGVpZ2h0PSI5MCIgcng9IjE2IiBmaWxsPSIjMGVhNWU5Ii8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMiA3NSBMMzggMjEgQzQwLjUgMTIgNDcuNSAxMSA1MS41IDE4IEw1NiAyNiBMNjAuNSAxOCBDNjQuNSAxMSA3MS41IDEyIDc0IDIxIEw5MCA3NSBDOTEgNzguNSA4OSA4MiA4NSA4MiBDODIuNSA4MiA4MSA4MC41IDgwLjMgNzggTDcwLjUgNDMgQzY5LjggNDAuNSA2OC4yIDQwLjUgNjcuNSA0MyBMNjMuNSA1NyBDNjEuNSA2NCA1Mi41IDY0IDUwLjUgNTcgTDQ2LjUgNDMgQzQ1LjggNDAuNSA0NC4yIDQwLjUgNDMuNSA0MyBMMzIuNyA3OCBDMzIgODAuNSAzMC41IDgyIDI4IDgyIEMyNCA4MiAyMiA3OC41IDIyIDc1IFogTTU2IDM3IEM1NiAzNyA0OSA0NiA0OSA1MiBDNDkgNTUuOCA1Mi4xIDU5IDU2IDU5IEM1OS45IDU5IDYzIDU1LjggNjMgNTIgQzYzIDQ2IDU2IDM3IDU2IDM3IFoiIGZpbGw9IiNmZmZmZmYiLz48L3N2Zz4=" />
-
-        <!-- Microsoft PWA Meta Tags -->
-        <meta name="msapplication-TileImage" content="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMCIgZmlsbD0iIzBlYTVlOSIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjIgNzUgTDM4IDIxIEM0MC41IDEyIDQ3LjUgMTEgNTEuNSAxOCBMNTYgMjYgTDYwLjUgMTggQzY0LjUgMTEgNzEuNSAxMiA3NCAyMSBMOTAgNzUgQzkxIDc4LjUgODkgODIgODUgODIgQzgyLjUgODIgODEgODAuNSA4MC4zIDc4IEw3MC41IDQzIEM2OS44IDQwLjUgNjguMiA0MC41IDY3LjUgNDMgTDYzLjUgNTcgQzYxLjUgNjQgNTIuNSA2NCA1MC41IDU3IEw0Ni41IDQzIEM0NS44IDQwLjUgNDQuMiA0MC41IDQzLjUgNDMgTDMyLjcgNzggQzMyIDgwLjUgMzAuNSA4MiAyOCA4MiBDMjQgODIgMjIgNzguNSAyMiA3NSBaIE01NiAzNyBDNTYgMzcgNDkgNDYgNDkgNTIgQzQ5IDU1LjggNTIuMSA1OSA1NiA1OSBDNTkuOSA1OSA2MyA1NS44IDYzIDUyIEM2MyA0NiA1NiAzNyA1NiAzNyBaIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+" />
-        <meta name="msapplication-TileColor" content="#374151" />
-        <meta name="msapplication-config" content="/browserconfig.xml" />
-
-        <!-- Manifest and Icons -->
+        <!-- Icons -->
+        <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png" />
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjAiIGZpbGw9IiMwZWE1ZTkiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTIyIDc1IEwzOCAyMSBDNDAuNSAxMiA0Ny41IDExIDUxLjUgMTggTDU2IDI2IEw2MC41IDE4IEM2NC41IDExIDcxLjUgMTIgNzQgMjEgTDkwIDc1IEM5MSA3OC41IDg5IDgyIDg1IDgyIEM4Mi41IDgyIDgxIDgwLjUgODAuMyA3OCBMNzAuNSA0MyBDNjkuOCA0MC41IDY4LjIgNDAuNSA2Ny41IDQzIEw2My41IDU3IEM2MS41IDY0IDUyLjUgNjQgNTAuNSA1NyBMNDYuNSA0MyBDNDUuOCA0MC41IDQ0LjIgNDAuNSA0My41IDQzIEwzMi43IDc4IEMzMiA4MC41IDMwLjUgODIgMjggODIgQzI0IDgyIDIyIDc4LjUgMjIgNzUgWiBNNTYgMzcgQzU2IDM3IDQ5IDQ2IDQ5IDUyIEM0OSA1NS44IDUyLjEgNTkgNTYgNTkgQzU5LjkgNTkgNjMgNTUuOCA2MyA1MiBDNjMgNDYgNTYgMzcgNTYgMzcgWiIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPg==" />
-        <link rel="shortcut icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjAiIGZpbGw9IiMwZWE1ZTkiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTIyIDc1IEwzOCAyMSBDNDAuNSAxMiA0Ny41IDExIDUxLjUgMTggTDU2IDI2IEw2MC41IDE4IEM2NC41IDExIDcxLjUgMTIgNzQgMjEgTDkwIDc1IEM5MSA3OC41IDg5IDgyIDg1IDgyIEM4Mi41IDgyIDgxIDgwLjUgODAuMyA3OCBMNzAuNSA0MyBDNjkuOCA0MC41IDY4LjIgNDAuNSA2Ny41IDQzIEw2My41IDU3IEM2MS41IDY0IDUyLjUgNjQgNTAuNSA1NyBMNDYuNSA0MyBDNDUuOCA0MC41IDQ0LjIgNDAuNSA0My41IDQzIEwzMi43IDc4IEMzMiA4MC41IDMwLjUgODIgMjggODIgQzI0IDgyIDIyIDc4LjUgMjIgNzUgWiBNNTYgMzcgQzU2IDM3IDQ5IDQ2IDQ5IDUyIEM0OSA1NS44IDUyLjEgNTkgNTYgNTkgQzU5LjkgNTkgNjMgNTUuOCA2MyA1MiBDNjMgNDYgNTYgMzcgNTYgMzcgWiIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPg==" />
 
-        <!-- Preconnect for fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <!-- Plus Jakarta Sans + JetBrains Mono -->
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
-        <!-- Open Graph Meta Tags for sharing -->
+        <!-- Open Graph / Twitter -->
         <meta property="og:title" content="Mass Laundry - Sistem Manajemen Laundry" />
         <meta property="og:description" content="Sistem manajemen laundry profesional dengan estimasi manual, kustomisasi lengkap, dan fitur paket bundling." />
-        <meta property="og:image" content="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudDEiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4N0NFRUIiLz48c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzZCQjZGRiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM3NDE1MSIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudDIiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzNzQxNTEiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMyNTI5M0EiLz48L2xpbmVhckdyYWRpZW50Pjwv ZGVmcz48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjY0IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIxMjAiIGZpbGw9InVybCgjZ3JhZGllbnQyKSIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iOTYiIGZpbGw9InVybCgjZ3JhZGllbnQxKSIvPjxwYXRoIGQ9Ik0xODAgMjU2QzE4MCAyMjAgMjE0IDIwNCAyNTYgMjA0QzI5OCAyMDQgMzMyIDIyMCAzMzIgMjU2QzMzMiAyOTIgMjk4IDMwOCAyNTYgMzA4QzIxNCAzMDggMTgwIDI5MiAxODAgMjU2WiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC40Ii8+PGNpcmNsZSBjeD0iMjE2IiBjeT0iMjE2IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMjMyIiBjeT0iMjMyIiByPSI4IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIyOTAiIGN5PSIyMjAiIHI9IjkiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNiIvPjxjaXJjbGUgY3g9IjI3NCIgY3k9IjI2NiIgcj0iNiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC40Ii8+PC9zdmc+" />
+        <meta property="og:image" content="/icons/icon-512x512.png" />
         <meta property="og:type" content="website" />
-
-        <!-- Twitter Card Meta Tags -->
-        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="Mass Laundry - Sistem Manajemen Laundry" />
         <meta name="twitter:description" content="Sistem manajemen laundry profesional dengan estimasi manual, kustomisasi lengkap, dan fitur paket bundling." />
-        <meta name="twitter:image" content="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudDEiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4N0NFRUIiLz48c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzZCQjZGRiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM3NDE1MSIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudDIiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzNzQxNTEiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMyNTI5M0EiLz48L2xpbmVhckdyYWRpZW50Pjwv ZGVmcz48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjY0IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIxMjAiIGZpbGw9InVybCgjZ3JhZGllbnQyKSIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iOTYiIGZpbGw9InVybCgjZ3JhZGllbnQxKSIvPjxwYXRoIGQ9Ik0xODAgMjU2QzE4MCAyMjAgMjE0IDIwNCAyNTYgMjA0QzI5OCAyMDQgMzMyIDIyMCAzMzIgMjU2QzMzMiAyOTIgMjk4IDMwOCAyNTYgMzA4QzIxNCAzMDggMTgwIDI5MiAxODAgMjU2WiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC40Ii8+PGNpcmNsZSBjeD0iMjE2IiBjeT0iMjE2IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMjMyIiBjeT0iMjMyIiByPSI4IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIyOTAiIGN5PSIyMjAiIHI9IjkiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNiIvPjxjaXJjbGUgY3g9IjI3NCIgY3k9IjI2NiIgcj0iNiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC40Ii8+PC9zdmc+" />
 
         <title>Mass Laundry - Sistem Manajemen Laundry</title>
 
@@ -60,7 +34,7 @@
                 align-items: center;
                 height: 100vh;
                 background: oklch(0.965 0.007 255);
-                font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+                font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
                 -webkit-font-smoothing: antialiased;
             }
             .app-loading .brand {
@@ -92,82 +66,19 @@
                 border: 2.5px solid oklch(0.88 0.010 255);
                 border-top-color: oklch(0.45 0.18 264);
                 border-radius: 50%;
-                animation: spin 0.8s linear infinite;
+                animation: app-loading-spin 0.8s linear infinite;
             }
-            @keyframes spin {
+            @keyframes app-loading-spin {
                 to { transform: rotate(360deg); }
             }
             @media (prefers-reduced-motion: reduce) {
                 .app-loading .spinner { animation: none; border-top-color: oklch(0.45 0.18 264); }
             }
-
-            /* PWA install banner */
-            .pwa-install-banner {
-                display: none;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                z-index: 1000;
-                padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-                background: linear-gradient(135deg, oklch(0.45 0.18 264) 0%, oklch(0.55 0.21 278) 100%);
-                color: white;
-                font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-                box-shadow: 0 -4px 24px oklch(0.45 0.18 264 / 0.25);
-            }
-            .pwa-install-inner {
-                max-width: 600px;
-                margin: 0 auto;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 16px;
-            }
-            .pwa-install-title {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-size: 14px;
-                font-weight: 700;
-                letter-spacing: -0.01em;
-            }
-            .pwa-install-desc {
-                margin: 2px 0 0 28px;
-                font-size: 12px;
-                opacity: 0.85;
-            }
-            .pwa-install-actions {
-                display: flex;
-                gap: 8px;
-                flex-shrink: 0;
-            }
-            .pwa-install-btn {
-                background: white;
-                color: oklch(0.45 0.18 264);
-                border: none;
-                padding: 8px 14px;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 700;
-                cursor: pointer;
-                font-family: inherit;
-            }
-            .pwa-dismiss-btn {
-                background: transparent;
-                color: white;
-                border: 1px solid oklch(1 0 0 / 0.35);
-                padding: 8px 14px;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                cursor: pointer;
-                font-family: inherit;
-            }
         </style>
     </head>
     <body>
         <noscript>
-            <div style="padding: 20px; text-align: center; font-family: Arial, sans-serif;">
+            <div style="padding: 20px; text-align: center; font-family: system-ui, sans-serif;">
                 <h2>Mass Laundry memerlukan JavaScript untuk berfungsi</h2>
                 <p>Silakan aktifkan JavaScript di browser Anda untuk menggunakan aplikasi ini.</p>
             </div>
@@ -187,270 +98,13 @@
 
         <div id="root"></div>
 
-        <!-- PWA Install Prompt -->
-        <div id="pwa-install-banner" class="pwa-install-banner">
-            <div class="pwa-install-inner">
-                <div>
-                    <div class="pwa-install-title">
-                        <svg width="20" height="20" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-                            <path fill-rule="evenodd" clip-rule="evenodd" d="M50 10C40 10 33 18 33 28C33 34 37 39 43 41L10 76C6 80 8 86 14 86H86C92 86 94 80 90 76L57 41C63 39 67 34 67 28C67 18 60 10 50 10ZM50 18C54 18 57 21 57 25C57 28 54 31 50 31C46 31 43 28 43 25C43 21 46 18 50 18Z"/>
-                        </svg>
-                        Install Mass Laundry
-                    </div>
-                    <p class="pwa-install-desc">Akses lebih cepat dan dapat digunakan offline</p>
-                </div>
-                <div class="pwa-install-actions">
-                    <button id="pwa-install-btn" class="pwa-install-btn" type="button">Install</button>
-                    <button id="pwa-dismiss-btn" class="pwa-dismiss-btn" type="button">Nanti</button>
-                </div>
-            </div>
-        </div>
-
         <script>
-            // Consistent print function for mobile and desktop
-            window.printReceipt = function(htmlContent) {
-                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-                if (isMobile) {
-                    // Mobile: Use iframe to print only receipt content
-                    const iframe = document.createElement('iframe');
-                    iframe.style.position = 'fixed';
-                    iframe.style.top = '-1000px';
-                    iframe.style.left = '-1000px';
-                    iframe.style.width = '0px';
-                    iframe.style.height = '0px';
-                    iframe.style.border = 'none';
-
-                    document.body.appendChild(iframe);
-
-                    const doc = iframe.contentWindow.document;
-                    doc.open();
-                    doc.write(htmlContent);
-                    doc.close();
-
-                    setTimeout(() => {
-                        try {
-                            iframe.contentWindow.focus();
-                            iframe.contentWindow.print();
-                        } catch (e) {
-                            console.error('Print error:', e);
-                        }
-
-                        setTimeout(() => {
-                            if (document.body.contains(iframe)) {
-                                document.body.removeChild(iframe);
-                            }
-                        }, 1000);
-                    }, 500);
-                } else {
-                    // Desktop: Use popup window
-                    try {
-                        const printWindow = window.open('', '_blank', 'width=800,height=600');
-                        if (printWindow) {
-                            printWindow.document.write(htmlContent);
-                            printWindow.document.close();
-                            printWindow.focus();
-                            setTimeout(() => {
-                                printWindow.print();
-                                printWindow.close();
-                            }, 1000);
-                        }
-                    } catch (error) {
-                        console.error('Print popup error:', error);
-                    }
-                }
-            };
-
-            // Hide loading screen once app loads
-            document.addEventListener('DOMContentLoaded', function() {
-                // Check periodically if React has rendered
-                const checkReactLoaded = () => {
-                    const rootElement = document.getElementById('root');
-                    if (rootElement && rootElement.children.length > 0) {
-                        const loading = document.getElementById('app-loading');
-                        if (loading) loading.style.display = 'none';
-                    } else {
-                        // Check again after a short delay
-                        setTimeout(checkReactLoaded, 500);
-                    }
-                };
-
-                // Start checking after a minimum delay
-                setTimeout(checkReactLoaded, 1000);
-
-                // Fallback: hide loading after maximum 10 seconds
-                setTimeout(function() {
-                    const loading = document.getElementById('app-loading');
-                    if (loading) loading.style.display = 'none';
-                }, 10000);
-            });
-
-
-            // Service Worker Registration
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('/sw.js')
-                        .then(function(registration) {
-                            console.log('ServiceWorker registered successfully:', registration.scope);
-                        })
-                        .catch(function(error) {
-                            console.log('ServiceWorker registration failed:', error);
-                        });
-                });
-            }
-
-            // PWA Install Prompt
-            let deferredPrompt;
-
-            window.addEventListener('beforeinstallprompt', function(e) {
-                // Prevent Chrome 67 and earlier from automatically showing the prompt
-                e.preventDefault();
-                deferredPrompt = e;
-
-                // Show custom install banner
-                const banner = document.getElementById('pwa-install-banner');
-                if (banner) banner.style.display = 'block';
-
-                console.log('PWA install prompt ready');
-            });
-
-            // Handle install button click
-            document.addEventListener('click', function(e) {
-                if (e.target.id === 'pwa-install-btn') {
-                    const banner = document.getElementById('pwa-install-banner');
-                    if (banner) banner.style.display = 'none';
-
-                    if (deferredPrompt) {
-                        deferredPrompt.prompt();
-                        deferredPrompt.userChoice.then(function(choiceResult) {
-                            if (choiceResult.outcome === 'accepted') {
-                                console.log('User accepted the PWA install prompt');
-                            } else {
-                                console.log('User dismissed the PWA install prompt');
-                            }
-                            deferredPrompt = null;
-                        });
-                    }
-                }
-
-                if (e.target.id === 'pwa-dismiss-btn') {
-                    const banner = document.getElementById('pwa-install-banner');
-                    if (banner) banner.style.display = 'none';
-                }
-            });
-
-            // Handle successful installation
-            window.addEventListener('appinstalled', function(evt) {
-                console.log('LaundryPro PWA was installed');
-                // Hide install banner if still visible
-                const banner = document.getElementById('pwa-install-banner');
-                if (banner) banner.style.display = 'none';
-
-                // Optional: Track installation
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'pwa_install', {
-                        event_category: 'PWA',
-                        event_label: 'LaundryPro'
-                    });
-                }
-            });
-
-            // Check if app is running in standalone mode (installed PWA)
-            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-                console.log('Running as installed PWA');
-                document.body.classList.add('pwa-mode');
-            }
-        </script>
-
-        <style>
-            /* Hide any Emergent badges that might be injected by analytics */
-            #emergent-badge,
-            a[href*="emergent.sh"],
-            a[href*="emergent"],
-            [id*="emergent"],
-            [class*="emergent"] {
-                display: none !important;
-                visibility: hidden !important;
-                opacity: 0 !important;
-                width: 0 !important;
-                height: 0 !important;
-                overflow: hidden !important;
-                position: absolute !important;
-                left: -9999px !important;
-            }
-
-            /* Hide any badges in bottom right corner */
-            a[style*="position: fixed"][style*="bottom"][style*="right"] {
-                display: none !important;
-            }
-        </style>
-
-        <script>
-            !(function (t, e) {
-                var o, n, p, r;
-                e.__SV ||
-                    ((window.posthog = e),
-                    (e._i = []),
-                    (e.init = function (i, s, a) {
-                        function g(t, e) {
-                            var o = e.split(".");
-                            2 == o.length && ((t = t[o[0]]), (e = o[1])),
-                                (t[e] = function () {
-                                    t.push(
-                                        [e].concat(
-                                            Array.prototype.slice.call(
-                                                arguments,
-                                                0,
-                                            ),
-                                        ),
-                                    );
-                                });
-                        }
-                        ((p = t.createElement("script")).type =
-                            "text/javascript"),
-                            (p.crossOrigin = "anonymous"),
-                            (p.async = !0),
-                            (p.src =
-                                s.api_host.replace(
-                                    ".i.posthog.com",
-                                    "-assets.i.posthog.com",
-                                ) + "/static/array.js"),
-                            (r =
-                                t.getElementsByTagName(
-                                    "script",
-                                )[0]).parentNode.insertBefore(p, r);
-                        var u = e;
-                        for (
-                            void 0 !== a ? (u = e[a] = []) : (a = "posthog"),
-                                u.people = u.people || [],
-                                u.toString = function (t) {
-                                    var e = "posthog";
-                                    return (
-                                        "posthog" !== a && (e += "." + a),
-                                        t || (e += " (stub)"),
-                                        e
-                                    );
-                                },
-                                u.people.toString = function () {
-                                    return u.toString(1) + ".people (stub)";
-                                },
-                                o =
-                                    "init me ws ys ps bs capture je Di ks register register_once register_for_session unregister unregister_for_session Ps getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty Es $s createPersonProfile Is opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing Ss debug xs getPageViewId captureTraceFeedback captureTraceMetric".split(
-                                        " ",
-                                    ),
-                                n = 0;
-                            n < o.length;
-                            n++
-                        )
-                            g(u, o[n]);
-                        e._i.push([i, s, a]);
-                    }),
-                    (e.__SV = 1));
-            })(document, window.posthog || []);
-            posthog.init("phc_yJW1VjHGGwmCbbrtczfqqNxgBDbhlhOWcdzcIJEOTFE", {
-                api_host: "https://us.i.posthog.com",
-                person_profiles: "identified_only",
-            });
+            // Fallback: never leave the loading screen up forever if React
+            // fails to mount. SessionGate hides it on effect.
+            setTimeout(function () {
+                var loading = document.getElementById('app-loading');
+                if (loading) loading.style.display = 'none';
+            }, 10000);
         </script>
 
         <script type="module" src="/src/main.tsx"></script>

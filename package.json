@@ -12,6 +12,7 @@
     "dev:frontend": "npm run dev --workspace=frontend",
     "build:backend": "npm run build --workspace=backend",
     "build:frontend": "npm run build --workspace=frontend",
+    "build:vercel": "npm run db:generate --workspace=backend && npm run build --workspace=backend && npm run build --workspace=frontend && if [ -n \"$DATABASE_URL\" ]; then npx prisma migrate deploy --schema=backend/prisma/schema.prisma; fi",
     "test:backend": "npm run test --workspace=backend",
     "test:frontend": "npm run test --workspace=frontend",
     "demo:setup": "sh scripts/demo.sh setup",

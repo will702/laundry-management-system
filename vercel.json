@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["pdx1"],
+  "services": {
+    "frontend": {
+      "root": "frontend/",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+    },
+    "backend": {
+      "root": "backend/",
+      "entrypoint": "dist/serverless.js",
+      "buildCommand": "npx prisma generate && npm run build && npx prisma migrate deploy",
+      "functions": {
+        "dist/serverless.js": {
+          "memory": 1024,
+          "maxDuration": 60,
+          "includeFiles": "{**/.prisma/client/**,**/libquery_engine*,**/schema.prisma}"
+        }
+      }
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/((?!api/).*)", "destination": { "service": "frontend" } }
+  ]
+}

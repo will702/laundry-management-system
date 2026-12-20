@@ -75,8 +75,10 @@ export const ClientManagement: React.FC<ClientManagementProps> = ({ employee }) 
       toast.success(`Pelanggan ${clientToDelete.name} berhasil dihapus`);
     } catch (err: unknown) {
       console.error('Error deleting client:', err);
-      const axiosErr = err as { response?: { data?: { detail?: string } } };
-      toast.error(axiosErr.response?.data?.detail || 'Error menghapus pelanggan. Silakan coba lagi.');
+      const axiosErr = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = axiosErr.response?.data?.message;
+      const detail = Array.isArray(msg) ? msg[0] : msg;
+      toast.error(detail || 'Error menghapus pelanggan. Silakan coba lagi.');
     } finally {
       setDeleteLoading(false);
     }

@@ -36,7 +36,6 @@ export const AdminRegistration: React.FC<AdminRegistrationProps> = ({ onCancel, 
     setError('');
     try {
       const result = await authApi.registerAdmin({
-        username: formData.name.toLowerCase().replace(/\s+/g, '_'),
         name: formData.name,
         pin: formData.pin,
         registrationCode: formData.adminCode,
@@ -56,7 +55,7 @@ export const AdminRegistration: React.FC<AdminRegistrationProps> = ({ onCancel, 
   return (
     <Modal open onClose={onCancel} title="Daftar Admin" size="md">
       <div className="flex items-center gap-3 mb-5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl gradient-brand text-white shadow-glow-sm">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-xs">
           <ShieldCheck size={20} />
         </span>
         <p className="text-sm text-ink-muted">Registrasi akun administrator dengan kode rahasia.</p>

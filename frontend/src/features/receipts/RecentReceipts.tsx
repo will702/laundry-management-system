@@ -20,11 +20,6 @@ export interface RecentReceiptsProps {
   employee: Employee;
 }
 
-/** API stores amounts in sen (1/100 Rp) despite the *Cents field names */
-function toRupiah(cents: number): number {
-  return Math.round(cents / 100);
-}
-
 type StatusVariant = 'success' | 'warning' | 'info' | 'danger' | 'default';
 
 function getStatusBadge(status: string): { label: string; variant: StatusVariant } {
@@ -63,10 +58,15 @@ export const RecentReceipts: React.FC<RecentReceiptsProps> = () => {
   };
 
   const updateStatus = async (receiptId: string, newStatus: string) => {
+    // Optimistic — flip the badge immediately, roll back on failure
+    const previous = receipts;
+    setReceipts((prev) =>
+      prev.map((r) => (r.id === receiptId ? { ...r, status: newStatus as Receipt['status'] } : r)),
+    );
     try {
       await receiptsApi.updateStatus(receiptId, newStatus);
-      loadReceipts();
     } catch {
+      setReceipts(previous);
       toast.error('Gagal memperbarui status. Silakan coba lagi.');
     }
   };
@@ -183,7 +183,7 @@ export const RecentReceipts: React.FC<RecentReceiptsProps> = () => {
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <Money value={toRupiah(receipt.totalAmountCents)} className="text-lg" />
+                      <Money value={receipt.totalAmountCents} className="text-lg" />
                       <Badge variant={statusVariant} size="sm">
                         {statusLabel}
                       </Badge>
@@ -199,7 +199,7 @@ export const RecentReceipts: React.FC<RecentReceiptsProps> = () => {
                             {item.itemType ? ` (${item.itemType})` : ''}
                           </span>
                           <Money
-                            value={toRupiah(item.lineTotal)}
+                            value={item.lineTotal}
                             bare
                             className="text-xs"
                           />
@@ -286,7 +286,7 @@ export const RecentReceipts: React.FC<RecentReceiptsProps> = () => {
             <p className="text-sm text-ink">
               <span className="font-semibold">{receiptToDelete.clientName}</span>
               {' — '}
-              <Money value={toRupiah(receiptToDelete.totalAmountCents)} />
+              <Money value={receiptToDelete.totalAmountCents} />
             </p>
           )}
 

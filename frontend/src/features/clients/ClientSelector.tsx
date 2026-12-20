@@ -112,7 +112,7 @@ export const ClientSelector: React.FC<ClientSelectorProps> = ({ onClientSelect, 
       )}
 
       {selectedClient && (
-        <div className="ring-gradient rounded-xl p-3.5">
+        <div className="bg-surface border border-border shadow-xs rounded-xl p-3.5">
           <div className="flex justify-between items-center gap-3">
             <div className="min-w-0">
               <span className="font-semibold text-ink">{selectedClient.name}</span>

@@ -14,9 +14,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  // Signature navy→indigo gradient with accent glow on hover
+  // Solid navy — the single accent; quiet shadow, no glow
   primary:
-    'gradient-brand text-white shadow-glow-sm hover:shadow-glow hover:brightness-[1.06] active:brightness-95 disabled:opacity-50 disabled:shadow-none disabled:brightness-100',
+    'bg-brand-600 text-white shadow-xs hover:bg-brand-700 active:bg-brand-800 disabled:opacity-50 disabled:shadow-none',
   secondary:
     'bg-surface text-ink border border-border hover:bg-surface-overlay hover:border-border-strong active:bg-surface-overlay disabled:opacity-50',
   danger:

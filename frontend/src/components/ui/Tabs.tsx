@@ -52,12 +52,15 @@ export function Tabs({ tabs, value, onChange, className, id }: TabsProps) {
     >
       {tabs.map((tab, index) => {
         const isActive = tab.value === value;
+        const tabId = `${id ?? 'default'}-tab-${tab.value}`;
         return (
           <button
             key={tab.value}
             ref={(el) => { tabRefs.current[index] = el; }}
+            id={tabId}
             role="tab"
             aria-selected={isActive}
+            aria-controls={`${id ?? 'default'}-panel`}
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(tab.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
@@ -75,8 +78,8 @@ export function Tabs({ tabs, value, onChange, className, id }: TabsProps) {
             {isActive && (
               <motion.span
                 layoutId={`tabs-active-pill-${id ?? 'default'}`}
-                className="absolute inset-0 gradient-brand shadow-glow-sm rounded-md"
-                transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 0.8 }}
+                className="absolute inset-0 bg-brand-600 shadow-xs rounded-md"
+                transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
                 aria-hidden="true"
               />
             )}

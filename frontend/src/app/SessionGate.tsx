@@ -47,7 +47,7 @@ const SESSION_TTL_HOURS = 24;
 export function SessionGate({ children }: SessionGateProps) {
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [restoring, setRestoring] = useState(true);
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [hasEmployees, setHasEmployees] = useState(true);
   const [showAdminReg, setShowAdminReg] = useState(false);
   const [showEmployeeReg, setShowEmployeeReg] = useState(false);
 
@@ -56,13 +56,6 @@ export function SessionGate({ children }: SessionGateProps) {
     // Hide the inline loading screen in index.html once React is hydrated
     const el = document.getElementById('app-loading');
     if (el) el.style.display = 'none';
-
-    // Register service worker (fresh, no cache wipe)
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker
-        .register('/sw.js')
-        .catch((err) => console.error('SW registration failed:', err));
-    }
 
     try {
       const raw = localStorage.getItem(SESSION_KEY);
@@ -90,13 +83,13 @@ export function SessionGate({ children }: SessionGateProps) {
     setRestoring(false);
   }, []);
 
-  // ── Load employee list for login screen ───────────────────────────────
+  // ── Check whether any employee exists (login screen empty-state hint) ──
   useEffect(() => {
     if (employee) return;
     apiClient
-      .get<Employee[]>('/employees')
-      .then((r) => setEmployees(r.data))
-      .catch(() => {}); // non-fatal — login still works without the list
+      .get<{ hasEmployees: boolean }>('/employees/exists')
+      .then((r) => setHasEmployees(r.data.hasEmployees))
+      .catch(() => {}); // non-fatal — login still works without the check
   }, [employee]);
 
   // ── Auth handlers ──────────────────────────────────────────────────────
@@ -119,10 +112,10 @@ export function SessionGate({ children }: SessionGateProps) {
   const handleLogout = useCallback(() => {
     setEmployee(null);
     try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
-    // Reload employees list for next login
+    // Refresh the empty-state check for the next login
     apiClient
-      .get<Employee[]>('/employees')
-      .then((r) => setEmployees(r.data))
+      .get<{ hasEmployees: boolean }>('/employees/exists')
+      .then((r) => setHasEmployees(r.data.hasEmployees))
       .catch(() => {});
   }, []);
 
@@ -149,7 +142,7 @@ export function SessionGate({ children }: SessionGateProps) {
       <>
         <EmployeeLogin
           onLogin={handleLogin}
-          employees={employees}
+          hasEmployees={hasEmployees}
           onShowAdminRegistration={() => setShowAdminReg(true)}
           onShowEmployeeRegistration={setShowEmployeeReg}
         />

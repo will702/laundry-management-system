@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import * as Joi from 'joi';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
@@ -9,7 +11,6 @@ import { SettingsModule } from './settings/settings.module';
 import { CatalogModule } from './services/catalog.module';
 import { ReceiptsModule } from './receipts/receipts.module';
 import { ReportsModule } from './reports/reports.module';
-import { AiModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -20,13 +21,15 @@ import { AiModule } from './ai/ai.module';
         JWT_SECRET: Joi.string().min(16).required(),
         JWT_EXPIRES_IN: Joi.string().default('7d'),
         ADMIN_REGISTRATION_CODE: Joi.string().min(8).required(),
+        // Optional — when unset, employee self-registration is disabled (403).
+        EMPLOYEE_REGISTRATION_CODE: Joi.string().min(4).optional().allow(''),
         ALLOWED_ORIGINS: Joi.string().default('http://localhost:5173'),
-        QWEN_API_KEY: Joi.string().optional().allow(''),
-        QWEN_BASE_URL: Joi.string().uri().optional().allow(''),
-        QWEN_MODEL: Joi.string().optional().allow(''),
         DEMO_MODE: Joi.boolean().truthy('true').falsy('false').default(false),
       }),
     }),
+    ThrottlerModule.forRoot([
+      { name: 'default', ttl: 60_000, limit: 100 },
+    ]),
     PrismaModule,
     AuthModule,
     EmployeesModule,
@@ -35,7 +38,7 @@ import { AiModule } from './ai/ai.module';
     CatalogModule,
     ReceiptsModule,
     ReportsModule,
-    AiModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

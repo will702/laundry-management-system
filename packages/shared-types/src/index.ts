@@ -45,6 +45,10 @@ export interface Client {
 }
 
 // ── Catalog ───────────────────────────────────────────────────────────────
+//
+// MONEY CONVENTION: every `*Cents` field holds a WHOLE-RUPIAH integer
+// (Rp 8.000 is stored as 8000). The suffix is legacy naming — never
+// divide or multiply these values by 100.
 
 export interface Category {
   id: string;
@@ -61,9 +65,9 @@ export interface Unit {
 export interface Service {
   id: string;
   name: string;
-  categoryId: string;
+  categoryId: string | null;
   category?: Category;
-  unitId: string;
+  unitId: string | null;
   unit?: Unit;
   basePriceCents: number;
   durationDays: number;
@@ -121,6 +125,8 @@ export interface Receipt {
 
 export interface CreateReceiptItemInput {
   serviceId: string;
+  serviceName: string;
+  itemType?: string;
   quantity: number;
 }
 
@@ -139,8 +145,9 @@ export interface Settings {
   businessName: string;
   businessAddress?: string;
   businessPhone?: string;
+  businessEmail?: string;
+  logoUrl?: string;
   footerNotes: string;
-  taxPercent: number;
   updatedAt: string;
 }
 
@@ -162,4 +169,12 @@ export interface MonthlySalesReport {
   totalRevenueCents: number;
   dailyBreakdown: Array<{ date: string; count: number; revenueCents: number }>;
   employeeBreakdown: Array<{ name: string; count: number; revenueCents: number }>;
+}
+
+export interface DailyRangeReport {
+  from: string;
+  to: string;
+  totalReceiptCount: number;
+  totalRevenueCents: number;
+  days: Array<{ date: string; receiptCount: number; revenueCents: number }>;
 }

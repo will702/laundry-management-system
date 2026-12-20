@@ -53,25 +53,25 @@ export function StatCard({
         variants={listItem}
         className={cn('metric-tile p-5 md:p-6', className)}
       >
-        <p className="text-xs font-semibold uppercase tracking-wider text-on-dark-muted mb-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2">
           {label}
         </p>
         <div className="flex items-end justify-between gap-3">
           <p
             className={cn(
-              'text-3xl md:text-4xl font-extrabold tracking-tight leading-none',
+              'text-3xl md:text-4xl font-extrabold tracking-tight leading-none text-ink',
               money ? 'font-mono' : '',
             )}
           >
             {valueNode}
           </p>
           {icon && (
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-on-dark backdrop-blur-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
               {icon}
             </span>
           )}
         </div>
-        {sub && <p className="text-xs text-on-dark-muted mt-2">{sub}</p>}
+        {sub && <p className="text-xs text-ink-muted mt-2">{sub}</p>}
       </motion.div>
     );
   }

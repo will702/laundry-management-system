@@ -1,12 +1,13 @@
 /**
  * Sidebar — desktop/tablet navigation rail.
  *
- * Collapsed (icon-rail): 4rem wide, shows icons + tooltip.
+ * Collapsed (icon-rail): 4rem wide, shows icons.
  * Expanded: 14rem wide, shows icons + labels.
- * Hover-to-expand on desktop; toggle button on tablet.
+ * Expands on hover AND on keyboard focus-within, so keyboard and touch
+ * users on md+ can reach the labels too.
  *
- * Motion: Framer Motion layout animation on the width change (Jakub polish).
- * The active-route indicator uses a shared layoutId for smooth transitions.
+ * Material: frosted light chrome (content scrolls beneath), ink text.
+ * Motion: critically damped spring pill (no overshoot), width tween.
  */
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
@@ -27,6 +28,9 @@ interface SidebarProps {
   onLogout: () => void;
 }
 
+/** Critically damped (no overshoot) — the default UI spring. */
+const pillSpring = { type: 'spring' as const, bounce: 0, duration: 0.35 };
+
 export function Sidebar({ employee, onLogout }: SidebarProps) {
   const [expanded, setExpanded] = useState(false);
   const isAdmin = employee.role === 'admin';
@@ -42,26 +46,31 @@ export function Sidebar({ employee, onLogout }: SidebarProps) {
       transition={tween(0.25)}
       className={cn(
         'hidden md:flex flex-col',
-        'gradient-chrome border-r border-surface-inverse-overlay',
+        'chrome-material border-r border-border',
         'h-screen sticky top-0 shrink-0 overflow-hidden',
         'z-sticky',
       )}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
+      onFocus={() => setExpanded(true)}
+      onBlur={(e: React.FocusEvent<HTMLElement>) => {
+        // Collapse only when focus leaves the nav entirely
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setExpanded(false);
+      }}
     >
       {/* ── Logo ────────────────────────────────────────────────────────── */}
-      <div className="flex h-14 items-center px-3 border-b border-surface-inverse-overlay shrink-0">
+      <div className="flex h-14 items-center px-3 border-b border-border shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className={cn(
             'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-            'gradient-brand text-white shadow-glow-sm',
+            'bg-brand-600 text-white shadow-xs',
           )}>
             <LogoIcon size={16} />
           </div>
           <motion.span
             animate={{ opacity: expanded ? 1 : 0, width: expanded ? 'auto' : 0 }}
             transition={tween(0.18)}
-            className="overflow-hidden whitespace-nowrap font-bold text-on-dark text-sm tracking-tight"
+            className="overflow-hidden whitespace-nowrap font-bold text-ink text-sm tracking-tight"
           >
             Mass Laundry
           </motion.span>
@@ -87,14 +96,14 @@ export function Sidebar({ employee, onLogout }: SidebarProps) {
                     'group min-w-0',
                     isActive
                       ? 'text-white'
-                      : 'text-on-dark-muted hover:bg-white/5 hover:text-on-dark',
+                      : 'text-ink-muted hover:bg-surface-overlay hover:text-ink',
                   )}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="sidebar-active-pill"
-                      className="absolute inset-0 rounded-lg gradient-brand shadow-glow-sm"
-                      transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 0.8 }}
+                      className="absolute inset-0 rounded-lg bg-brand-600 shadow-xs"
+                      transition={pillSpring}
                       aria-hidden="true"
                     />
                   )}
@@ -117,7 +126,7 @@ export function Sidebar({ employee, onLogout }: SidebarProps) {
       </div>
 
       {/* ── User section ────────────────────────────────────────────────── */}
-      <div className="shrink-0 border-t border-surface-inverse-overlay p-1.5 space-y-0.5">
+      <div className="shrink-0 border-t border-border p-1.5 space-y-0.5">
         {/* Employee info */}
         <div className={cn(
           'flex items-center gap-3 px-2.5 py-2.5 rounded-lg',
@@ -125,7 +134,7 @@ export function Sidebar({ employee, onLogout }: SidebarProps) {
         )}>
           <div className={cn(
             'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-            'bg-white/10 text-on-dark text-xs font-bold',
+            'bg-surface-overlay text-ink text-xs font-bold',
           )}>
             {employee.name.charAt(0).toUpperCase()}
           </div>
@@ -134,8 +143,8 @@ export function Sidebar({ employee, onLogout }: SidebarProps) {
             transition={tween(0.16)}
             className="overflow-hidden whitespace-nowrap min-w-0"
           >
-            <p className="text-xs font-semibold text-on-dark truncate">{employee.name}</p>
-            <p className="text-[10px] text-on-dark-faint flex items-center gap-1">
+            <p className="text-xs font-semibold text-ink truncate">{employee.name}</p>
+            <p className="text-[10px] text-ink-faint flex items-center gap-1">
               {isAdmin && <Shield size={9} className="text-warning" />}
               {isAdmin ? 'Admin' : 'Pegawai'}
             </p>
@@ -150,7 +159,7 @@ export function Sidebar({ employee, onLogout }: SidebarProps) {
         >
           <button
             onClick={() => setExpanded(true)}
-            className="p-1.5 text-on-dark-faint hover:text-on-dark rounded"
+            className="p-1.5 text-ink-faint hover:text-ink rounded"
             aria-label="Perluas sidebar"
           >
             <ChevronRight size={14} />
@@ -162,7 +171,7 @@ export function Sidebar({ employee, onLogout }: SidebarProps) {
           onClick={onLogout}
           className={cn(
             'flex w-full items-center gap-3 px-2.5 py-2.5 rounded-lg',
-            'text-sm font-semibold text-on-dark-muted',
+            'text-sm font-semibold text-ink-muted',
             'hover:bg-danger hover:text-white transition-colors duration-[120ms]',
           )}
         >

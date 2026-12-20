@@ -1,9 +1,13 @@
-import type { DailySalesReport, MonthlySalesReport } from '@mass-laundry/shared-types';
+import type { DailySalesReport, MonthlySalesReport, DailyRangeReport } from '@mass-laundry/shared-types';
 import { apiClient } from './client';
 
 export const reportsApi = {
   daily: (date?: string) =>
     apiClient.get<DailySalesReport>('/reports/daily-sales', { params: { date } }).then((r) => r.data),
+
+  /** Per-day totals for a date range in a single request */
+  dailyRange: (from: string, to: string) =>
+    apiClient.get<DailyRangeReport>('/reports/daily-range', { params: { from, to } }).then((r) => r.data),
 
   monthly: (year?: number, month?: number) =>
     apiClient.get<MonthlySalesReport>('/reports/monthly-sales', { params: { year, month } }).then((r) => r.data),
