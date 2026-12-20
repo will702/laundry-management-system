@@ -17,7 +17,9 @@
     "demo:setup": "sh scripts/demo.sh setup",
     "demo:reset": "sh scripts/demo.sh reset",
     "demo": "npm run demo:setup && npm run dev:backend & npm run dev:frontend",
-    "demo:screenshots": "node scripts/capture-demo-screenshots.mjs"
+    "demo:screenshots": "node scripts/capture-demo-screenshots.mjs",
+    "demo:screenshots:mobile": "node scripts/capture-mobile-screenshots.mjs",
+    "demo:wireframes": "node scripts/frame-portfolio-screenshots.mjs"
   },
   "devDependencies": {
     "playwright": "^1.52.0"
