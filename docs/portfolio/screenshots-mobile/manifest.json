@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-06-14T17:17:29.748Z",
+  "baseUrl": "http://localhost:5173",
+  "device": "iPhone 14 Pro",
+  "viewport": "393×660 @3x",
+  "loginPin": "1234",
+  "files": [
+    "docs/portfolio/screenshots-mobile/01-login.png",
+    "docs/portfolio/screenshots-mobile/02-create-receipt.png",
+    "docs/portfolio/screenshots-mobile/03-receipts.png",
+    "docs/portfolio/screenshots-mobile/04-reports.png",
+    "docs/portfolio/screenshots-mobile/05-audit.png",
+    "docs/portfolio/screenshots-mobile/06-clients.png",
+    "docs/portfolio/screenshots-mobile/07-customization.png",
+    "docs/portfolio/screenshots-mobile/08-settings.png",
+    "docs/portfolio/screenshots-mobile/09-print-receipt.png"
+  ]
+}

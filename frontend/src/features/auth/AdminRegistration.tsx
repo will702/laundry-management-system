@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
-import { ShieldCheck } from 'lucide-react';
 import type { Employee } from '@mass-laundry/shared-types';
 import { authApi } from '../../services/api';
-import { Modal, Button, Input } from '../../components/ui';
+import { Button, Card, LogoIcon, Input } from '../../components/ui';
 
 interface AdminRegistrationProps {
   onCancel: () => void;
@@ -36,17 +35,24 @@ export const AdminRegistration: React.FC<AdminRegistrationProps> = ({ onCancel, 
     setError('');
     try {
       const result = await authApi.registerAdmin({
-        username: formData.name.toLowerCase().replace(/\s+/g, '_'),
         name: formData.name,
         pin: formData.pin,
         registrationCode: formData.adminCode,
       });
+      localStorage.setItem('auth_token', result.access_token);
       toast.success('Admin berhasil didaftarkan!');
-      onSuccess(result as Employee);
+      onSuccess({
+        id:        result.employee.id,
+        username:  result.employee.name,
+        name:      result.employee.name,
+        role:      result.employee.role,
+        createdAt: new Date().toISOString(),
+        isActive:  true,
+      });
     } catch (err: unknown) {
       const axiosErr = err as { response?: { status?: number } };
       if (axiosErr.response?.status === 403) setError('Kode admin tidak valid');
-      else if (axiosErr.response?.status === 400) setError('PIN sudah digunakan');
+      else if (axiosErr.response?.status === 409) setError('PIN atau nama sudah digunakan');
       else setError('Error registrasi admin. Silakan coba lagi.');
     } finally {
       setLoading(false);
@@ -54,62 +60,59 @@ export const AdminRegistration: React.FC<AdminRegistrationProps> = ({ onCancel, 
   };
 
   return (
-    <Modal open onClose={onCancel} title="Daftar Admin" size="md">
-      <div className="flex items-center gap-3 mb-5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl gradient-brand text-white shadow-glow-sm">
-          <ShieldCheck size={20} />
-        </span>
-        <p className="text-sm text-ink-muted">Registrasi akun administrator dengan kode rahasia.</p>
+    <Card className="max-h-[90vh] w-full overflow-y-auto p-6 sm:p-8">
+      <div className="flex items-center gap-3">
+        <LogoIcon size={32} />
+        <h1 className="text-xl font-bold tracking-tight">Daftar admin</h1>
       </div>
+      <p className="mt-2 text-sm text-ink-muted">Buat akun administrator dengan kode rahasia.</p>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <Input
-          label="Nama Lengkap"
+          label="Nama lengkap"
           value={formData.name}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           placeholder="Masukkan nama lengkap"
+          autoComplete="name"
           required
         />
         <Input
-          label="PIN Admin (4 digit)"
+          label="PIN admin (4 digit)"
           type="password"
           value={formData.pin}
           onChange={(e) => setFormData({ ...formData, pin: e.target.value.replace(/\D/g, '').slice(0, 4) })}
           placeholder="••••"
           maxLength={4}
           inputMode="numeric"
-          className="text-center text-xl font-mono tracking-[0.4em]"
+          className="tracking-widest"
           required
         />
         <Input
-          label="Kode Admin Rahasia"
+          label="Kode admin rahasia"
           type="password"
           value={formData.adminCode}
           onChange={(e) => setFormData({ ...formData, adminCode: e.target.value })}
           placeholder="Masukkan kode admin rahasia"
-          hint="Hubungi sistem administrator untuk mendapatkan kode ini"
+          hint="Minta kode ini dari administrator sistem."
           required
         />
 
         {error && (
-          <div className="bg-danger-light text-danger-dark p-3 rounded-lg text-sm">{error}</div>
+          <p className="text-sm font-medium text-danger-dark" role="alert">{error}</p>
         )}
 
-        <div className="flex gap-3 pt-2">
-          <Button type="submit" loading={loading} className="flex-1">Daftar sebagai Admin</Button>
-          <Button type="button" variant="secondary" onClick={onCancel} className="flex-1">Batal</Button>
-        </div>
+        <Button type="submit" loading={loading} size="lg" className="w-full">Daftar admin</Button>
       </form>
 
-      <div className="mt-6 p-4 rounded-xl bg-brand-50">
-        <h4 className="font-semibold text-brand-800 mb-2">Hak Akses Admin</h4>
-        <ul className="text-sm text-brand-700 space-y-1 list-disc list-inside">
-          <li>Menghapus data pelanggan</li>
-          <li>Mengakses semua laporan</li>
-          <li>Mengelola karyawan</li>
-          <li>Audit penuh sistem</li>
-        </ul>
+      <div className="mt-4 text-center">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="min-h-11 px-2 text-sm text-ink-muted transition-colors duration-fast ease-out hover:text-ink hover:underline"
+        >
+          Kembali ke login
+        </button>
       </div>
-    </Modal>
+    </Card>
   );
 };

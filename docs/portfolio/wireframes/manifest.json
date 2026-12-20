@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-06-14T17:17:40.489Z",
+  "desktopSource": "docs/portfolio/screenshots",
+  "mobileSource": "docs/portfolio/screenshots-mobile",
+  "outputDir": "docs/portfolio/wireframes",
+  "variants": [
+    "desktop",
+    "iphone"
+  ],
+  "files": [
+    "docs/portfolio/wireframes/desktop/01-login.png",
+    "docs/portfolio/wireframes/iphone/01-login.png",
+    "docs/portfolio/wireframes/desktop/02-create-receipt.png",
+    "docs/portfolio/wireframes/iphone/02-create-receipt.png",
+    "docs/portfolio/wireframes/desktop/03-receipts.png",
+    "docs/portfolio/wireframes/iphone/03-receipts.png",
+    "docs/portfolio/wireframes/desktop/04-reports.png",
+    "docs/portfolio/wireframes/iphone/04-reports.png",
+    "docs/portfolio/wireframes/desktop/05-audit.png",
+    "docs/portfolio/wireframes/iphone/05-audit.png",
+    "docs/portfolio/wireframes/desktop/06-clients.png",
+    "docs/portfolio/wireframes/iphone/06-clients.png",
+    "docs/portfolio/wireframes/desktop/07-customization.png",
+    "docs/portfolio/wireframes/iphone/07-customization.png",
+    "docs/portfolio/wireframes/desktop/08-settings.png",
+    "docs/portfolio/wireframes/iphone/08-settings.png",
+    "docs/portfolio/wireframes/desktop/09-print-receipt.png",
+    "docs/portfolio/wireframes/iphone/09-print-receipt.png"
+  ]
+}

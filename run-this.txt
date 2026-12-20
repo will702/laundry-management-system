@@ -1,0 +1,1 @@
+printf '%s' 'sk-ws-H.IRXHEH.fNce.MEUCICyfvvqLualbQX86TK4aomqUcoXulfqBs-NVnzJ1R2N9AiEApzB_eji4A9YkuHaRGl3kgZyVgVzbxeOxTclTt9iuexA' | gcloud secrets create qwen-key --data-file=-
